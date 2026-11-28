@@ -1,5 +1,5 @@
 import { useStudioComponentSkins } from '../../studio-theme/StudioThemeProvider';
-import { buttonSkin } from '../../studio-theme/componentSkins';
+import { fieldSkin, buttonSkin } from '../../studio-theme/componentSkins';
 import {useEffect,useRef,useState} from 'react';
 import {extractTokensFromPdfArrayBuffer,renderJobNoticePdfPage} from '../../lib/pdfResumeImporter';
 import {detectColumnLayout,reconstructPageLinesColumnAware,reconstructLinesFromTextItems} from '../../lib/pdfTextLayout';
@@ -77,13 +77,13 @@ export function JobNoticePdfPane({jdText,origin,onConfirm}:Props){
         {draft.pages.map(p=><label key={p.page} className="flex items-center gap-1 rounded border bg-white p-1 studio-ui-surface studio-ui-border"><input data-studio-control="true" type="checkbox" aria-label={'导入 PDF 第 '+p.page+' 页'} disabled={busy} checked={selected.includes(p.page)} onChange={e=>{setSelected(old=>e.target.checked?[...old,p.page]:old.filter(n=>n!==p.page));setConfirmed(false);}}/>第 {p.page} 页{!usable(p)?'（无可靠文本）':reviewed.includes(p.page)?' ✓':''}</label>)}
       </div>
       {selected.length<draft.pages.length&&<p className="text-amber-800 studio-ui-warning">本次仅导入所选页，其余页不参与核对；未导入页可能含必要条件。</p>}
-      <label className="block">原件对照页<select data-studio-control="true" aria-label="公告原件对照页" value={page} disabled={busy} onChange={e=>{setPage(Number(e.target.value));setImage('');}} className="mt-1 w-full rounded border bg-white p-1 studio-ui-surface studio-ui-border">{draft.pages.map(p=><option key={p.page} value={p.page}>PDF 第 {p.page} 页</option>)}</select></label>
+      <label className="block">原件对照页<select {...fieldSkin(skins,'select')} data-studio-control="true" aria-label="公告原件对照页" value={page} disabled={busy} onChange={e=>{setPage(Number(e.target.value));setImage('');}} className="mt-1 w-full rounded border bg-white p-1 studio-ui-surface studio-ui-border">{draft.pages.map(p=><option key={p.page} value={p.page}>PDF 第 {p.page} 页</option>)}</select></label>
       {current&&<>
         {current.hasColumns&&<p className="text-amber-800 studio-ui-warning">检测到可能分栏，请特别核对阅读顺序与表格行列。</p>}
         <pre aria-label="公告逐页提取文本" className="max-h-44 overflow-auto whitespace-pre-wrap rounded border bg-white p-2 font-sans studio-ui-surface studio-ui-border">{current.text||'未检测到可选文本，可能是扫描或图片页。'}</pre>
         <button {...buttonSkin(skins)} data-studio-control="true" type="button" disabled={busy} onClick={preview} className="rounded border bg-white px-2 py-1 studio-ui-surface studio-ui-border">渲染本页 PDF 原件</button>
         {image&&<div className="min-w-0 space-y-1">
-          <label className="flex items-center gap-2">原件显示比例<select data-studio-control="true" aria-label="公告原件显示比例" value={zoom} onChange={e=>setZoom(Number(e.target.value))} className="rounded border bg-white p-1 studio-ui-surface studio-ui-border">{[100,150,200,300].map(n=><option key={n} value={n}>{n}%</option>)}</select></label>
+          <label className="flex items-center gap-2">原件显示比例<select {...fieldSkin(skins,'select')} data-studio-control="true" aria-label="公告原件显示比例" value={zoom} onChange={e=>setZoom(Number(e.target.value))} className="rounded border bg-white p-1 studio-ui-surface studio-ui-border">{[100,150,200,300].map(n=><option key={n} value={n}>{n}%</option>)}</select></label>
           <div aria-label="公告原件滚动预览" className="max-h-96 w-full overflow-auto rounded border bg-white"><img alt={'公告 PDF 第 '+page+' 页实际渲染'} src={image} style={{width:zoom+'%',maxWidth:'none',height:'auto'}} className="block"/></div>
           <p className="text-slate-600 studio-ui-muted">可放大并横向、纵向滚动，若表格或小字仍无法可靠核对，请直接查看本地原 PDF。</p>
         </div>}
