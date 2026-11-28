@@ -1,13 +1,13 @@
-name: T19 final native keyboard and date state regression
+name: T19 corrected native state and complete regression
 on:
   pull_request:
-    branches: ['resume-studio/theme-p3-t19-date-fields']
+    branches: ['resume-studio/theme-p3-t19-date-states']
     types: [opened, synchronize, reopened]
 permissions:
   contents: read
 jobs:
   native:
-    if: github.event.pull_request.head.ref == 'resume-studio/theme-p3-t19-date-states' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.ref == 'resume-studio/theme-p3-t19-final' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: windows-latest
     timeout-minutes: 36
     strategy:
@@ -112,7 +112,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: t19-states-${{ matrix.theme }}
+          name: t19-final-${{ matrix.theme }}
           path: |
             t17-text-coverage/
             t18-secret-number/
