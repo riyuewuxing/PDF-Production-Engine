@@ -201,3 +201,35 @@
     [data-studio-surface][data-studio-theme] input[data-studio-skin-family="date"]:is([type="text"],:not([type]),[type="date"],[type="datetime-local"],[type="time"],[type="month"],[type="week"])[data-studio-skin]:invalid:not(:disabled):not([readonly]) {border-color:FieldText;border-style:dashed;box-shadow:none!important;}
   }
 }
+
+/* Native select family. The UA owns the popup, option grouping, keyboard,
+ * disabled options and selected value. Never hide the native indicator.
+ * Career status colors are semantic; only their geometry changes. */
+@media screen {
+  [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin] {
+    box-sizing:border-box;border-width:1px;border-style:solid;border-radius:5px;
+    background-image:none;box-shadow:none;color-scheme:var(--studio-scheme);
+    transition:none;
+  }
+  [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin]:not(.studio-career-status) {
+    background-color:var(--studio-field);color:var(--studio-text);border-color:var(--studio-border);
+  }
+  [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin="frame"] {border-radius:3px;}
+  [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin="panel"] {border-radius:7px;box-shadow:inset 0 0 0 1px var(--studio-border);}
+  [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin="panel"]:not(.studio-career-status) {background-color:var(--studio-raised);}
+  [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin="pill"] {border-radius:999px;}
+  [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin="typeahead"] {border-radius:5px;box-shadow:inset 0 -2px 0 var(--studio-focus);}
+  [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin="compact"] {border-radius:0;padding-block:1px;}
+  [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin="floating"] {border-radius:9px;box-shadow:0 2px 0 var(--studio-border),0 3px 6px rgb(0 0 0 / .17);}
+  [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin]:focus-visible {outline:2px solid var(--studio-focus);outline-offset:2px;}
+  [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin]:disabled {cursor:not-allowed;opacity:1;box-shadow:none;}
+  [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin]:disabled:not(.studio-career-status) {background-color:var(--studio-field);color:var(--studio-muted);}
+  @media (forced-colors:active) {
+    [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin] {
+      color:FieldText!important;background-color:Field!important;border-color:FieldText!important;
+      background-image:none!important;box-shadow:none!important;forced-color-adjust:auto;
+    }
+    [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin]:focus-visible {outline:2px solid Highlight;}
+    [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin]:disabled {color:GrayText!important;}
+  }
+}
