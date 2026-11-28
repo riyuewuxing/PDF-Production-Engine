@@ -107,12 +107,12 @@ export function ComponentSkinWorkshop() {
           </select>
         </label>
         <div className="grid gap-3 sm:grid-cols-2 mt-2">
-          <input type="text" aria-label="自由日期样例" {...fieldSkin(draft,'date')} defaultValue="2022.09—至今" className="min-w-0" />
-          <input type="date" aria-label="原生日期样例" {...fieldSkin(draft,'date')} min="2020-01-01" max="2030-12-31" defaultValue="2026-11-28" className="min-w-0" />
-          <input type="datetime-local" aria-label="原生日期时间样例" {...fieldSkin(draft,'date')} defaultValue="2026-11-28T14:30" className="min-w-0" />
-          <input type="time" aria-label="原生时间样例" {...fieldSkin(draft,'date')} defaultValue="14:30" className="min-w-0" />
-          <input type="text" aria-label="不可用日期样例" {...fieldSkin(draft,'date')} disabled defaultValue="待定" className="min-w-0" />
-          <input type="text" aria-label="只读日期样例" {...fieldSkin(draft,'date')} readOnly value="2024年春季" className="min-w-0" />
+          <label className="grid min-w-0 gap-1 text-xs studio-ui-muted"><span>自由格式（原样文本）</span><input type="text" aria-label="自由日期样例" {...fieldSkin(draft,'date')} defaultValue="2022.09—至今" className="min-w-0" /></label>
+          <label className="grid min-w-0 gap-1 text-xs studio-ui-muted"><span>原生日期（有范围约束）</span><input type="date" aria-label="原生日期样例" {...fieldSkin(draft,'date')} min="2020-01-01" max="2030-12-31" defaultValue="2026-11-28" className="min-w-0" /></label>
+          <label className="grid min-w-0 gap-1 text-xs studio-ui-muted"><span>原生日期与时间</span><input type="datetime-local" aria-label="原生日期时间样例" {...fieldSkin(draft,'date')} defaultValue="2026-11-28T14:30" className="min-w-0" /></label>
+          <label className="grid min-w-0 gap-1 text-xs studio-ui-muted"><span>原生时间</span><input type="time" aria-label="原生时间样例" {...fieldSkin(draft,'date')} defaultValue="14:30" className="min-w-0" /></label>
+          <label className="grid min-w-0 gap-1 text-xs studio-ui-muted"><span>不可用</span><input type="text" aria-label="不可用日期样例" {...fieldSkin(draft,'date')} disabled defaultValue="待定" className="min-w-0" /></label>
+          <label className="grid min-w-0 gap-1 text-xs studio-ui-muted"><span>只读</span><input type="text" aria-label="只读日期样例" {...fieldSkin(draft,'date')} readOnly value="2024年春季" className="min-w-0" /></label>
         </div>
       </section>
       {pending&&<section aria-label="样例危险操作确认" className="mt-3 rounded border p-3 text-sm studio-ui-error-border studio-ui-error-surface">
