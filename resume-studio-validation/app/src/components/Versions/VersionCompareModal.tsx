@@ -42,6 +42,7 @@ export function VersionCompareModal({activeSlug,activeDoc,summaries,masterSummar
   const scroll=useRef<HTMLDivElement>(null);
   const first=useRef<HTMLSelectElement>(null);
   const closeRef=useRef<HTMLButtonElement>(null);
+  const dialogRef=useRef<HTMLDivElement>(null);
   const targets:Target[]=[];
   const seen=new Set<string>();
   if(applicationReview)targets.push({key:'memory:'+activeSlug,label:'当前内存稿：'+activeDoc.title+(activeSlug===applicationReview.resumeSlug?'（关联版本）':'（非原关联版本）'),slug:activeSlug,docId:activeDoc.id,kind:'memory'});
@@ -58,6 +59,11 @@ export function VersionCompareModal({activeSlug,activeDoc,summaries,masterSummar
     first.current?.focus();
     return ()=>{const old=request.current;request.current=null;old?.cancel();if(original?.isConnected)original.focus();};
   },[]);
+  // The read trigger is temporarily disabled while fetching. Chromium may move
+  // focus to body; restore inside the modal only if focus actually escaped.
+  useEffect(()=>{
+    if(!busy&&dialogRef.current&&!dialogRef.current.contains(document.activeElement))first.current?.focus();
+  },[busy]);
   const close=()=>{cancelRead();onClose();};
   const resetFilters=()=>{setCategory('all');setKind('all');setPage(0);setReveal(false);};
   const changeTarget=(key:string)=>{cancelRead();setTargetKey(key);setResult(null);setError(null);resetFilters();};
@@ -104,7 +110,7 @@ export function VersionCompareModal({activeSlug,activeDoc,summaries,masterSummar
   const filtered=shown?.diff.rows.filter(r=>(category==='all'||r.category===category)&&(kind==='all'||r.kind===kind))??[];
   const pageCount=Math.max(1,Math.ceil(filtered.length/PAGE)),actualPage=Math.min(page,pageCount-1);
   const changePage=(next:number)=>{setPage(next);scroll.current?.scrollTo({top:0});};
-  return <div role="dialog" aria-modal="true" aria-label={applicationReview?"永久投递快照只读复盘":"只读版本差异对照"} className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3" onClick={close}
+  return <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={applicationReview?"永久投递快照只读复盘":"只读版本差异对照"} className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3" onClick={close}
     onKeyDown={e=>{e.stopPropagation();if((e.ctrlKey||e.metaKey)&&['s','k','z','y'].includes(e.key.toLowerCase()))e.preventDefault();if(e.key==='Escape'){close();}if(e.key==='Tab'){
       const focusable=[...e.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]),select:not([disabled]),input:not([disabled]),[tabindex="0"]')].filter(el=>el.getClientRects().length>0);
       const firstEl=focusable[0],lastEl=focusable.at(-1);
