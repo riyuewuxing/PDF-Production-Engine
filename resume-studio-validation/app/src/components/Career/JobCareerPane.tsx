@@ -751,7 +751,7 @@ export function JobCareerPane({
                           </div>}
                           {/* Interview schedule + .ics */}
                           <div className="grid grid-cols-5 items-center gap-1.5">
-                            <input data-studio-control="true"
+                            <input {...fieldSkin(skins,'date')} data-studio-control="true"
                               type="text"
                               data-native-undo="true"
                               value={item.interviewAt}
