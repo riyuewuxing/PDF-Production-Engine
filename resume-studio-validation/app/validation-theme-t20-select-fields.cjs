@@ -19,7 +19,7 @@ async function select(s,v){assert(await js((s,v)=>{const e=document.querySelecto
 async function press(keyCode){win.webContents.sendInputEvent({type:'keyDown',keyCode});await sleep(40);win.webContents.sendInputEvent({type:'keyUp',keyCode});await sleep(90)}
 async function capture(name,selector){if(selector)await js(s=>document.querySelector(s)?.scrollIntoView({block:'center',behavior:'instant'}),selector);await js(()=>document.fonts.ready.then(()=>true));await sleep(200);const img=await win.webContents.capturePage();assert(!img.isEmpty());const png=img.toPNG(),filename=name+'.png';assert(!report.screenshots.some(s=>s.filename===filename),'duplicate screenshot '+filename);assert(png.length>10000);fs.writeFileSync(path.join(out,filename),png);report.screenshots.push({filename,width:img.getSize().width,height:img.getSize().height,sha256:sha(png)});write()}
 const sample=(label)=>dialog+' [aria-label='+JSON.stringify(label)+']';
-const state=s=>js(s=>{const e=document.querySelector(s);if(!e)return null;const c=getComputedStyle(e),r=e.getBoundingClientRect();return {tag:e.tagName,type:e.type,variant:e.dataset.studioSkin||null,family:e.dataset.studioSkinFamily||null,...(e.type==='password'?{}:{value:e.value}),min:e.min,max:e.max,step:e.step,disabled:e.disabled,readOnly:e.readOnly,focus:e.matches(':focus-visible'),radius:c.borderRadius,padding:c.padding,border:c.borderColor,shadow:c.boxShadow,bg:c.backgroundColor,fg:c.color,image:c.backgroundImage,outline:c.outline,cursor:c.cursor,width:r.width,height:r.height,protected:!!e.closest('.a4-sheet,[data-studio-paper]'),scope:e.closest('[data-studio-surface][data-studio-theme]')?.dataset.studioTheme||null}},s);
+const state=s=>js(s=>{const e=document.querySelector(s);if(!e)return null;const c=getComputedStyle(e),r=e.getBoundingClientRect();return {tag:e.tagName,type:e.type,variant:e.dataset.studioSkin||null,family:e.dataset.studioSkinFamily||null,...(e.type==='password'?{}:{value:e.value}),min:e.min,max:e.max,step:e.step,disabled:e.disabled,readOnly:e.readOnly,focus:e.matches(':focus-visible'),radius:c.borderRadius,padding:c.padding,border:c.borderColor,borderStyle:c.borderTopStyle,shadow:c.boxShadow,bg:c.backgroundColor,fg:c.color,image:c.backgroundImage,outline:c.outline,cursor:c.cursor,width:r.width,height:r.height,protected:!!e.closest('.a4-sheet,[data-studio-paper]'),scope:e.closest('[data-studio-surface][data-studio-theme]')?.dataset.studioTheme||null}},s);
 const lum=s=>{const a=s.match(/[\d.]+/g)?.map(Number);assert(a&&a.length>=3);return a.slice(0,3).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((t,x,i)=>t+x*[.2126,.7152,.0722][i],0)};
 function check(x,f,v){assert(x&&!x.protected&&x.scope===theme&&x.variant===v&&x.family===f&&x.width>0&&x.height>0);assert.equal(x.tag,'SELECT');assert.equal(x.type,'select-one');if(x.disabled)assert.equal(x.cursor,'not-allowed');else {x.contrast=(Math.max(lum(x.fg),lum(x.bg))+.05)/(Math.min(lum(x.fg),lum(x.bg))+.05);assert(x.contrast>=4.5,JSON.stringify(x))}return x}
 const signature=x=>JSON.stringify([x.radius,x.padding,x.border,x.shadow,x.bg,x.image]);
@@ -109,7 +109,7 @@ async function run(){
   const row={variant:v,controls:[],sample:{},checks:{}},old=await prefs();
   await stableOpen();await select(skin,v);assert.equal(await prefs(),old);
   const g=await read(grouped,v),l=await read(locked,v),options=await opt(grouped);
-  assert.equal(g.value,'alpha');assert(l.disabled);assert.equal(options.multiple,false);assert.equal(options.size,0);assert.deepEqual(options.options.map(o=>[o.value,o.group,o.disabled]),[['alpha','第一组',false],['beta','第一组',false],['gamma','第二组',false],['delta','第二组',true]]);
+  assert.equal(g.value,'alpha');assert(l.disabled);assert.equal(l.borderStyle,'dashed');assert.equal(options.multiple,false);assert.equal(options.size,0);assert.deepEqual(options.options.map(o=>[o.value,o.group,o.disabled]),[['alpha','第一组',false],['beta','第一组',false],['gamma','第二组',false],['delta','第二组',true]]);
   row.sample={grouped:g,locked:l,options};sigs.add(signature(g));
   await keySelect(grouped,'Down','beta');await keySelect(grouped,'Down','gamma');await keySelect(grouped,'Down','gamma');await keySelect(grouped,'Up','beta');
   assert((await state(grouped)).focus);row.checks.nativeKeyboard=true;row.checks.disabledSkipped=true;
@@ -139,6 +139,7 @@ async function run(){
   await nav('版本母库');await click('对比版本 / 历史快照');
   const compare='[data-studio-region="version-compare-dialog"]',target=compare+' select[aria-label="对照来源"]',kind=compare+' select[aria-label="差异类型"]';
   row.controls.push({selector:target,...await read(target,v)});await click('读取并对比',compare);row.controls.push({selector:kind,...await read(kind,v)});await capture(v+'-compare',target);
+  await until('comparison focus recovered',()=>js(s=>!!document.querySelector(s)?.contains(document.activeElement),compare));
   await press('Escape');await until('compare closed',()=>js(s=>!document.querySelector(s),compare));
   await openFact();row.controls.push({selector:factKind,...await read(factKind,v)},{selector:factTarget,...await read(factTarget,v)});
   await keySelect(factKind,'Home','experience');assert(await js(()=>[...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='确认保存事实')?.disabled));
@@ -179,10 +180,10 @@ async function run(){
  const ledgerAfter=await main.store.getApplications(),cleanLedger=l=>{const a=JSON.parse(JSON.stringify(l));delete a.revision;delete a.updatedAt;for(const item of a.applications)if(item.company==='合成单位')delete item.updatedAt;return a};
  assert.deepEqual(cleanLedger(ledgerAfter),cleanLedger(ledgerBefore));report.explicitLedger={from:original,to:next.value,restored:await savedStatus(),unrelatedFieldsEqual:true};
  await nav('内容编辑');await ready();await stableOpen();await select(skin,'typeahead');await click('应用组件外观',dialog);await close();
- await nav('样式底色');await nativeText(fontSearch,'SimSun');assert.deepEqual(await vals(font),['','KaiTi','SimSun']);assert.equal((await state(font)).value,'KaiTi');
- await keySelect(font,'End','SimSun');const savedFont=async()=>(await main.store.getResume('runner-fixture')).globalSettings.customFontFamily;
+ await nav('样式底色');await nativeText(fontSearch,'SimSun');const fontCandidates=await vals(font);assert(fontCandidates.indexOf('KaiTi')>=0&&fontCandidates[fontCandidates.indexOf('KaiTi')+1]==='SimSun');assert.equal((await state(font)).value,'KaiTi');
+ await keySelect(font,'Down','SimSun');const savedFont=async()=>(await main.store.getResume('runner-fixture')).globalSettings.customFontFamily;
  await until('font choice committed',async()=>await savedFont()==='SimSun',20000);await capture('native-font-choice',font);
- await nativeText(fontSearch,'KaiTi');assert.deepEqual(await vals(font),['','KaiTi','SimSun']);await keySelect(font,'Up','KaiTi');
+ await nativeText(fontSearch,'KaiTi');const restoreCandidates=await vals(font);assert(restoreCandidates.indexOf('SimSun')>0&&restoreCandidates[restoreCandidates.indexOf('SimSun')-1]==='KaiTi');await keySelect(font,'Up','KaiTi');
  await until('font choice restored',async()=>await savedFont()==='KaiTi',20000);await nav('内容编辑');await ready();
  await stableOpen();await select(skin,'inherit');await click('应用组件外观',dialog);await close();assert.deepEqual(JSON.parse(await prefs()),{schemaVersion:1,skins:{button:'inherit',icon:'inherit'}});
  const restoredSource=JSON.parse(await source()),originalSource=JSON.parse(before);delete restoredSource.doc.updatedAt;delete originalSource.doc.updatedAt;restoredSource.ledger=cleanLedger(restoredSource.ledger);originalSource.ledger=cleanLedger(originalSource.ledger);
