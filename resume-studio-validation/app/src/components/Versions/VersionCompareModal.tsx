@@ -1,5 +1,5 @@
 import { useStudioComponentSkins } from '../../studio-theme/StudioThemeProvider';
-import { iconSkin, buttonSkin } from '../../studio-theme/componentSkins';
+import { fieldSkin, iconSkin, buttonSkin } from '../../studio-theme/componentSkins';
 import {useStudioThemeId} from '../../studio-theme/StudioThemeProvider';
 import {surfaceStyle} from '../../studio-theme/surfaces';
 import { useEffect, useRef, useState } from 'react';
@@ -127,7 +127,7 @@ export function VersionCompareModal({activeSlug,activeDoc,summaries,masterSummar
         </div>}
         <div className="flex flex-wrap items-end gap-2">
           <label className="min-w-0 flex-1"><span className="mb-1 block font-semibold">对照来源</span>
-            <select data-studio-control="true" ref={first} aria-label="对照来源" value={targetKey} onChange={e=>changeTarget(e.target.value)} className="w-full rounded border border-slate-300 bg-white p-2 studio-ui-border studio-ui-surface">
+            <select {...fieldSkin(skins,'select')} data-studio-control="true" ref={first} aria-label="对照来源" value={targetKey} onChange={e=>changeTarget(e.target.value)} className="w-full rounded border border-slate-300 bg-white p-2 studio-ui-border studio-ui-surface">
               {!target&&<option value={targetKey}>此前选择的来源已不可用</option>}
               {targets.map(t=><option key={t.key} value={t.key}>{t.label}</option>)}
             </select>
@@ -147,7 +147,7 @@ export function VersionCompareModal({activeSlug,activeDoc,summaries,masterSummar
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex flex-wrap gap-1" aria-label="差异分类">{CATEGORIES.map(([key,label])=><button data-studio-control="true" type="button" aria-pressed={category===key} key={key} onClick={()=>{setCategory(key);changePage(0);}} className={'rounded border px-2 py-1 '+(category===key?'border-slate-900 bg-slate-900 text-white studio-ui-selected-border studio-ui-fill studio-ui-on-fill':'border-slate-300 studio-ui-border')}>{label}</button>)}</div>
-            <label className="flex items-center gap-1">类型<select data-studio-control="true" aria-label="差异类型" value={kind} onChange={e=>{setKind(e.target.value as typeof kind);changePage(0);}} className="rounded border border-slate-300 p-1 studio-ui-border"><option value="all">全部类型</option>{Object.entries(KINDS).map(([k,label])=><option key={k} value={k}>{label}</option>)}</select></label>
+            <label className="flex items-center gap-1">类型<select {...fieldSkin(skins,'select')} data-studio-control="true" aria-label="差异类型" value={kind} onChange={e=>{setKind(e.target.value as typeof kind);changePage(0);}} className="rounded border border-slate-300 p-1 studio-ui-border"><option value="all">全部类型</option>{Object.entries(KINDS).map(([k,label])=><option key={k} value={k}>{label}</option>)}</select></label>
             {shown.diff.hiddenFieldCount>0&&<label className="flex items-center gap-1 text-amber-900 studio-ui-warning"><input data-studio-control="true" type="checkbox" checked={reveal} onChange={e=>setReveal(e.target.checked)}/>显示隐藏原值（含个人信息）</label>}
           </div>
         </>}
