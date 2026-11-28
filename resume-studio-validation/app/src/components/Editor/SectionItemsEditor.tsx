@@ -363,14 +363,14 @@ export function SectionItemsEditor({
                 placeholder="GPA / 排名"
                 className="rounded border border-slate-200 studio-ui-border bg-white studio-ui-surface px-2 py-1.5 text-slate-900 studio-ui-primary"
               />
-              <input data-studio-control="true"
+              <input {...fieldSkin(skins,'date')} data-studio-control="true"
                 type="text"
                 value={edu.startDate}
                 onChange={(e) => updateItem(edu.id, { startDate: e.target.value })}
                 placeholder="开始时间"
                 className="rounded border border-slate-200 studio-ui-border bg-white studio-ui-surface px-2 py-1.5 text-slate-900 studio-ui-primary"
               />
-              <input data-studio-control="true"
+              <input {...fieldSkin(skins,'date')} data-studio-control="true"
                 type="text"
                 value={edu.endDate}
                 onChange={(e) => updateItem(edu.id, { endDate: e.target.value })}
@@ -480,14 +480,14 @@ export function SectionItemsEditor({
                 placeholder="岗位 / 角色"
                 className="rounded border border-slate-200 studio-ui-border bg-white studio-ui-surface px-2 py-1.5 text-slate-900 studio-ui-primary"
               />
-              <input data-studio-control="true"
+              <input {...fieldSkin(skins,'date')} data-studio-control="true"
                 type="text"
                 value={exp.startDate}
                 onChange={(e) => updateItem(exp.id, { startDate: e.target.value })}
                 placeholder="开始时间"
                 className="rounded border border-slate-200 studio-ui-border bg-white studio-ui-surface px-2 py-1.5 text-slate-900 studio-ui-primary"
               />
-              <input data-studio-control="true"
+              <input {...fieldSkin(skins,'date')} data-studio-control="true"
                 type="text"
                 value={exp.endDate}
                 onChange={(e) => updateItem(exp.id, { endDate: e.target.value })}
@@ -596,7 +596,7 @@ export function SectionItemsEditor({
                 placeholder="担任角色"
                 className="rounded border border-slate-200 studio-ui-border bg-white studio-ui-surface px-2 py-1.5 text-slate-900 studio-ui-primary"
               />
-              <input data-studio-control="true"
+              <input {...fieldSkin(skins,'date')} data-studio-control="true"
                 type="text"
                 value={proj.date}
                 onChange={(e) => updateItem(proj.id, { date: e.target.value })}
@@ -714,7 +714,7 @@ export function SectionItemsEditor({
               placeholder="副标题（可选）"
               className="rounded border border-slate-200 studio-ui-border bg-white studio-ui-surface px-2 py-1.5 text-slate-900 studio-ui-primary"
             />
-            <input data-studio-control="true"
+            <input {...fieldSkin(skins,'date')} data-studio-control="true"
               type="text"
               value={item.dateRange}
               onChange={(e) =>
