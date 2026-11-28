@@ -43,6 +43,36 @@ async function nativeText(selector,typed){
  win.webContents.sendInputEvent({type:'keyUp',keyCode:'A',modifiers:['control']});
  await sleep(60);win.webContents.insertText(typed);await until('text entered',async()=>(await state(selector))?.value===typed);
 }
+
+async function nativeArrow(selector){
+ const old=await state(selector);
+ const hitPoint=await js(s=>{const e=document.querySelector(s);e.scrollIntoView({block:'center',behavior:'instant'});const r=e.getBoundingClientRect(),x=Math.round(r.left+Math.min(20,r.width/4)),y=Math.round(r.top+r.height/2);return e.contains(document.elementFromPoint(x,y))?{x,y}:null},selector);
+ await hit(hitPoint);await until('native segmented input focus',()=>js(s=>document.activeElement===document.querySelector(s),selector));
+ await press('Up');await until('native arrow changes segment',()=>js((s,v)=>{const e=document.querySelector(s);return e.value!==v&&e.validity.valid},selector,old.value));
+ const changed=(await state(selector)).value;
+ await press('Down');await until('native arrow returns exact value',()=>js((s,v)=>document.querySelector(s)?.value===v,selector,old.value));
+ return {type:old.type,before:old.value,afterUp:changed,afterDown:(await state(selector)).value};
+}
+async function stableOpen(){
+ await until('editor saved status',()=>js(()=>document.body.innerText.includes('已保存至本地硬盘')),20000);
+ let previous=null,stable=0;
+ await until('toolbar anchor stable',async()=>{
+  const x=await js(()=>{const e=[...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='组件外观'&&!b.disabled);if(!e)return null;const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]});
+  const now=JSON.stringify(x);if(x&&now===previous)stable++;else stable=0;previous=now;return stable>=4;
+ },12000);
+ await open();
+}
+async function forcedDate(){
+ const dbg=win.webContents.debugger;
+ try{
+  dbg.attach('1.3');await dbg.sendCommand('Emulation.setEmulatedMedia',{features:[{name:'forced-colors',value:'active'}]});
+  await until('forced colors active',()=>js(()=>matchMedia('(forced-colors: active)').matches));
+  const data=await js((n,f)=>{const e=document.querySelector(n),free=document.querySelector(f);e.value='2031-01-01';const c=getComputedStyle(e),fc=getComputedStyle(free);return {invalid:!e.validity.valid,border:c.borderTopStyle,shadow:c.boxShadow,image:c.backgroundImage,freeImage:fc.backgroundImage,forced:matchMedia('(forced-colors: active)').matches}},nativeDate,dateSample);
+  assert.deepEqual(data,{invalid:true,border:'dashed',shadow:'none',image:'none',freeImage:'none',forced:true});await capture('calendar-forced-colors',nativeDate);
+  assert(await js(s=>{const e=document.querySelector(s);e.value='2026-11-28';return e.validity.valid},nativeDate));
+  return data;
+ }finally{if(dbg.isAttached()){await dbg.sendCommand('Emulation.setEmulatedMedia',{features:[]});dbg.detach();}await until('forced colors restored',()=>js(()=>!matchMedia('(forced-colors: active)').matches));}
+}
 async function expand(label){
  const sel='button[aria-label='+JSON.stringify('展开'+label)+']';
  if(await js(s=>!!document.querySelector(s),sel))await hit(await point(sel));
@@ -108,11 +138,13 @@ async function run(){
   assert.equal(row.samples[0].value,'2022.09—至今');assert.equal(row.samples[1].value,'2026-11-28');assert.equal(row.samples[1].min,'2020-01-01');assert.equal(row.samples[1].max,'2030-12-31');
   assert(row.samples[4].disabled&&row.samples[5].readOnly);
   await nativeText(dateSample,'2024年秋—至今');await capture(v+'-free-date',dateSample);
+  row.nativeArrows=[];for(const sel of [nativeDate,nativeDT,nativeTime])row.nativeArrows.push(await nativeArrow(sel));
   await hit(await point(nativeDate));await capture(v+'-native-calendar',nativeDate);
   // Native date range validation is checked via the HTMLInputElement value setter (not OS picker simulation).
   const invalid=await js(s=>{const e=document.querySelector(s);e.value='2031-01-01';const c=getComputedStyle(e);return {type:e.type,over:e.validity.rangeOverflow,valid:e.validity.valid,borderStyle:c.borderTopStyle}},nativeDate);
   assert.deepEqual(invalid,{type:'date',over:true,valid:false,borderStyle:'dashed'});row.invalid=invalid;await capture(v+'-invalid-native-date',nativeDate);
   assert(await js(s=>{const e=document.querySelector(s);e.value='2026-11-28';return e.validity.valid},nativeDate));
+  if(v==='calendar')row.forced=await forcedDate();
   await click('应用组件外观',dialog);await close();assert.deepEqual(JSON.parse(await prefs()),{schemaVersion:4,skins:{button:'inherit',icon:'inherit',date:v}});
   await openEditorDates();row.editor=await allEditorDates(v);row.other.push(await read(birth,v,'text'));
   assert.equal((await state(field)).variant,null);await capture(v+'-birth',birth);
@@ -132,10 +164,23 @@ async function run(){
  // Native user edit and persisted restoration of a free-form date.
  await nativeText(birth,'2000年（待核）');await until('birth persisted',async()=>(await main.store.getResume('runner-fixture')).basic.birthDate==='2000年（待核）',20000);
  await nativeText(birth,'2000年春');await until('birth restored',async()=>(await main.store.getResume('runner-fixture')).basic.birthDate==='2000年春',20000);
- await open();await select(sample('日期时间皮肤'),'inherit');await click('应用组件外观',dialog);await close();
+ // Stable toolbar is required after autosave; no synthetic click or bypass.
+ await stableOpen();await select(sample('日期时间皮肤'),'calendar');await select(sample('数字输入皮肤'),'raised');await select(sample('单行文本皮肤'),'soft');await click('应用组件外观',dialog);await close();
+ const mixed={schemaVersion:4,skins:{button:'inherit',icon:'inherit',text:'soft',number:'raised',date:'calendar'}};
+ assert.deepEqual(JSON.parse(await prefs()),mixed);
+ await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('renderer reload watchdog')),30000);win.webContents.once('did-finish-load',()=>{clearTimeout(timer);resolve()});win.webContents.reload()});await ready();
+ assert.deepEqual(JSON.parse(await prefs()),mixed);assert.equal((await state(birth)).variant,'calendar');assert.equal((await state(field)).variant,'soft');assert.equal((await state('input[type=number][min="50"][max="180"]')).variant,'raised');
+ await until('compact native size',async()=>{win.setContentSize(1100,760);await sleep(250);return JSON.stringify(win.getContentSize())==='[1100,760]'},10000);
+ await nav('求职面试');const compact=await read(interview,'calendar','text');assert.equal(compact.value,'2026-11-28 14:30');await capture('compact-interview',interview);
+ await nav('内容编辑');await open();await capture('compact-date-workshop',nativeDT);
+ const compactNative=await read(nativeDT,'calendar','datetime-local');assert(compactNative.width>100);
+ report.compact={size:win.getContentSize(),interview:compact,native:compactNative};await select(sample('日期时间皮肤'),'inherit');await click('应用组件外观',dialog);await close();
+ assert.deepEqual(JSON.parse(await prefs()),{schemaVersion:3,skins:{button:'inherit',icon:'inherit',text:'soft',number:'raised'}});
+ await until('restore native size',async()=>{win.setContentSize(1440,900);await sleep(250);return JSON.stringify(win.getContentSize())==='[1440,900]'},10000);
+ await stableOpen();await select(sample('数字输入皮肤'),'inherit');await select(sample('单行文本皮肤'),'inherit');await click('应用组件外观',dialog);await close();
  assert.deepEqual(JSON.parse(await prefs()),{schemaVersion:1,skins:{button:'inherit',icon:'inherit'}});assert.equal((await state(birth)).variant,null);assert.equal(sha(await paper()),baseline);
  await renderPair('restored',await main.store.getResume('runner-fixture'));
  const a=JSON.parse(await source()),b=JSON.parse(before);delete a.doc.updatedAt;delete b.doc.updatedAt;assert.deepEqual(a,b);
- assert.equal(report.external,0);assert.equal(report.factWrites,0);report.checks={sixDistinct:true,nativeRange:true,actualDateFields:true,freeTextPersistence:true,ledgerIsolation:true,approvalIsolation:true,inheritRestore:true,paperIsolation:true,actualExports:true,noExternalNetwork:true};report.complete=true;write();
+ assert.equal(report.external,0);assert.equal(report.factWrites,0);report.checks={nativeKeyboardSegments:true,emulatedForcedColors:true,mixedPreferenceReload:true,compactNative:true,sixDistinct:true,nativeRange:true,actualDateFields:true,freeTextPersistence:true,ledgerIsolation:true,approvalIsolation:true,inheritRestore:true,paperIsolation:true,actualExports:true,noExternalNetwork:true};report.complete=true;write();
 }
-app.whenReady().then(run).then(()=>{clearTimeout(watchdog);app.exit(0)}).catch(e=>{clearTimeout(watchdog);report.error=String(e.message||e);write();console.error(e.stack||report.error);app.exit(1)});
+app.whenReady().then(run).then(()=>{clearTimeout(watchdog);app.exit(0)}).catch(async e=>{clearTimeout(watchdog);report.error=String(e.message||e);write();console.error(e.stack||report.error);try{if(win&&!win.isDestroyed())await capture('failure-state')}catch{}app.exit(1)});
