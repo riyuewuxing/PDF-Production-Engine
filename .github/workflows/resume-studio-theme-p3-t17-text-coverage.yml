@@ -1,13 +1,13 @@
-name: T20 corrected native select and full field regression
+name: T20 modal focus and full native regression
 on:
   pull_request:
-    branches: ['resume-studio/theme-p3-t20-select']
+    branches: ['resume-studio/theme-p3-t20-select-fix']
     types: [opened, synchronize, reopened]
 permissions:
   contents: read
 jobs:
   native:
-    if: github.event.pull_request.head.ref == 'resume-studio/theme-p3-t20-select-fix' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.ref == 'resume-studio/theme-p3-t20-select-focus' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: windows-latest
     timeout-minutes: 45
     strategy:
@@ -45,6 +45,22 @@ jobs:
       - name: Build
         timeout-minutes: 3
         run: pnpm desktop:build
+      - name: T20 native select and font search gate
+        timeout-minutes: 7
+        run: |
+          Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
+          $env:T20_THEME = '${{ matrix.theme }}'
+          $env:T20_EXPECTED_SHA = '${{ github.event.pull_request.head.sha }}'
+          if ((git rev-parse HEAD).Trim() -ne $env:T20_EXPECTED_SHA) { throw 'Candidate checkout mismatch' }
+          $env:RESUME_STUDIO_DATA_DIR = Join-Path $env:RUNNER_TEMP ('synthetic-t20-select-' + [guid]::NewGuid().ToString())
+          $env:RESUME_STUDIO_EVIDENCE_OUT = Join-Path $env:GITHUB_WORKSPACE 't20-select-fields'
+          New-Item -ItemType Directory -Force -Path $env:RESUME_STUDIO_EVIDENCE_OUT | Out-Null
+          try {
+            & .\node_modules\.bin\electron.cmd .\validation-theme-t20-select-fields.cjs
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            Remove-Item -LiteralPath $env:RESUME_STUDIO_DATA_DIR -Recurse -Force -ErrorAction SilentlyContinue
+          }
       - name: T17 native regression and screenshot gate
         timeout-minutes: 7
         run: |
@@ -109,26 +125,10 @@ jobs:
           } finally {
             Remove-Item -LiteralPath $env:RESUME_STUDIO_DATA_DIR -Recurse -Force -ErrorAction SilentlyContinue
           }
-      - name: T20 native select and font search gate
-        timeout-minutes: 7
-        run: |
-          Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
-          $env:T20_THEME = '${{ matrix.theme }}'
-          $env:T20_EXPECTED_SHA = '${{ github.event.pull_request.head.sha }}'
-          if ((git rev-parse HEAD).Trim() -ne $env:T20_EXPECTED_SHA) { throw 'Candidate checkout mismatch' }
-          $env:RESUME_STUDIO_DATA_DIR = Join-Path $env:RUNNER_TEMP ('synthetic-t20-select-' + [guid]::NewGuid().ToString())
-          $env:RESUME_STUDIO_EVIDENCE_OUT = Join-Path $env:GITHUB_WORKSPACE 't20-select-fields'
-          New-Item -ItemType Directory -Force -Path $env:RESUME_STUDIO_EVIDENCE_OUT | Out-Null
-          try {
-            & .\node_modules\.bin\electron.cmd .\validation-theme-t20-select-fields.cjs
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          } finally {
-            Remove-Item -LiteralPath $env:RESUME_STUDIO_DATA_DIR -Recurse -Force -ErrorAction SilentlyContinue
-          }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: t20-fixed-${{ matrix.theme }}
+          name: t20-focus-${{ matrix.theme }}
           path: |
             t17-text-coverage/
             t18-secret-number/
