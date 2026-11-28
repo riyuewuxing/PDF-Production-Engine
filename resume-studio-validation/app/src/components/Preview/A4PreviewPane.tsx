@@ -1,4 +1,4 @@
-import { buttonSkin } from '../../studio-theme/componentSkins';
+import { fieldSkin, buttonSkin } from '../../studio-theme/componentSkins';
 import { useStudioComponentSkins } from '../../studio-theme/StudioThemeProvider';
 import {
   BookmarkCheck,
@@ -243,7 +243,7 @@ export function A4PreviewPane({
             {isOverflow ? `超出单页 +${overflowPx}px` : `单页内 (余 ${Math.max(0, -overflowPx)}px)`}
           </span>
 
-          <select data-studio-control="true"
+          <select {...fieldSkin(skins,'select')} data-studio-control="true"
             aria-label="画布缩放"
             value={zoomMode}
             onChange={(e) => setZoomMode(e.target.value as typeof zoomMode)}
