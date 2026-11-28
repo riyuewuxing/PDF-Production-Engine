@@ -170,3 +170,34 @@
     }
   }
 }
+
+/* Date family: native text and native calendar controls remain distinct.
+ * The calendar motif on free text is decorative, never a simulated picker.
+ * Native calendar indicators, value, selection, locale and constraints stay UA-owned. */
+@media screen {
+  [data-studio-surface][data-studio-theme] input[data-studio-skin-family="date"]:is([type="text"],:not([type]),[type="date"],[type="datetime-local"],[type="time"],[type="month"],[type="week"])[data-studio-skin] {
+    box-sizing:border-box; min-width:0; color:var(--studio-text);background-color:var(--studio-field);
+    border:1px solid var(--studio-border);border-radius:5px;background-image:none;box-shadow:none;
+    color-scheme:var(--studio-scheme);font-variant-numeric:tabular-nums;
+  }
+  [data-studio-surface][data-studio-theme] input[data-studio-skin-family="date"]:is([type="text"],:not([type]),[type="date"],[type="datetime-local"],[type="time"],[type="month"],[type="week"])[data-studio-skin="frame"] {border-radius:5px;}
+  [data-studio-surface][data-studio-theme] input[data-studio-skin-family="date"]:is([type="text"],:not([type]),[type="date"],[type="datetime-local"],[type="time"],[type="month"],[type="week"])[data-studio-skin="calendar"] {border-radius:9px;border-color:var(--studio-focus);background-color:var(--studio-field);}
+  [data-studio-surface][data-studio-theme] input[data-studio-skin-family="date"]:is([type="text"],:not([type]),[type="date"],[type="datetime-local"],[type="time"],[type="month"],[type="week"])[data-studio-skin="calendar"]:is([type="text"],:not([type])) {
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:left 6px center;background-size:14px 14px;padding-inline-start:25px;
+  }
+  [data-studio-surface][data-studio-theme] input[data-studio-skin-family="date"]:is([type="text"],:not([type]),[type="date"],[type="datetime-local"],[type="time"],[type="month"],[type="week"])[data-studio-skin="segmented"] {border-radius:3px;box-shadow:inset 3px 0 0 var(--studio-focus);padding-inline-start:10px;}
+  [data-studio-surface][data-studio-theme] input[data-studio-skin-family="date"]:is([type="text"],:not([type]),[type="date"],[type="datetime-local"],[type="time"],[type="month"],[type="week"])[data-studio-skin="soft"] {border-radius:12px;background-color:var(--studio-raised);}
+  [data-studio-surface][data-studio-theme] input[data-studio-skin-family="date"]:is([type="text"],:not([type]),[type="date"],[type="datetime-local"],[type="time"],[type="month"],[type="week"])[data-studio-skin="compact"] {border-radius:0;border-left-color:transparent;border-right-color:transparent;border-top-color:transparent;background-color:var(--studio-surface);padding-block:2px;}
+  [data-studio-surface][data-studio-theme] input[data-studio-skin-family="date"]:is([type="text"],:not([type]),[type="date"],[type="datetime-local"],[type="time"],[type="month"],[type="week"])[data-studio-skin="double"] {border-radius:4px;box-shadow:inset 0 0 0 1px var(--studio-border);}
+  [data-studio-surface][data-studio-theme] input[data-studio-skin-family="date"]:is([type="text"],:not([type]),[type="date"],[type="datetime-local"],[type="time"],[type="month"],[type="week"])[data-studio-skin]:focus-visible {outline:2px solid var(--studio-focus);outline-offset:2px;}
+  [data-studio-surface][data-studio-theme] input[data-studio-skin-family="date"]:is([type="text"],:not([type]),[type="date"],[type="datetime-local"],[type="time"],[type="month"],[type="week"])[data-studio-skin]:read-only {cursor:default;}
+  [data-studio-surface][data-studio-theme] input[data-studio-skin-family="date"]:is([type="text"],:not([type]),[type="date"],[type="datetime-local"],[type="time"],[type="month"],[type="week"])[data-studio-skin]:disabled {opacity:1;cursor:not-allowed;color:var(--studio-muted);background:var(--studio-field);border-color:var(--studio-border);box-shadow:none;}
+  [data-studio-surface][data-studio-theme] input[data-studio-skin-family="date"]:is([type="text"],:not([type]),[type="date"],[type="datetime-local"],[type="time"],[type="month"],[type="week"])[data-studio-skin]:invalid:not(:disabled):not([readonly]) {border-color:var(--studio-error);border-style:dashed;box-shadow:inset 0 0 0 1px var(--studio-error);}
+  @media (forced-colors:active) {
+    [data-studio-surface][data-studio-theme] input[data-studio-skin-family="date"]:is([type="text"],:not([type]),[type="date"],[type="datetime-local"],[type="time"],[type="month"],[type="week"])[data-studio-skin] {background:Field;color:FieldText;border:1px solid FieldText;box-shadow:none!important;forced-color-adjust:auto;}
+    [data-studio-surface][data-studio-theme] input[data-studio-skin-family="date"]:is([type="text"],:not([type]),[type="date"],[type="datetime-local"],[type="time"],[type="month"],[type="week"])[data-studio-skin]:focus-visible {outline:2px solid Highlight;}
+    [data-studio-surface][data-studio-theme] input[data-studio-skin-family="date"]:is([type="text"],:not([type]),[type="date"],[type="datetime-local"],[type="time"],[type="month"],[type="week"])[data-studio-skin]:disabled {color:GrayText;}
+    [data-studio-surface][data-studio-theme] input[data-studio-skin-family="date"]:is([type="text"],:not([type]),[type="date"],[type="datetime-local"],[type="time"],[type="month"],[type="week"])[data-studio-skin]:invalid:not(:disabled):not([readonly]) {border-color:FieldText;border-style:dashed;box-shadow:none!important;}
+  }
+}

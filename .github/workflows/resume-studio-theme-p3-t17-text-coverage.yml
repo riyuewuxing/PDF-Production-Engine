@@ -1,13 +1,13 @@
-name: T18 final invalid-state native and export regression
+name: T19 date semantics and native regression
 on:
   pull_request:
-    branches: ['resume-studio/theme-p3-t18-field-integration']
+    branches: ['resume-studio/theme-p3-t18-invalid-state']
     types: [opened, synchronize, reopened]
 permissions:
   contents: read
 jobs:
   native:
-    if: github.event.pull_request.head.ref == 'resume-studio/theme-p3-t18-invalid-state' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.ref == 'resume-studio/theme-p3-t19-date-fields' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: windows-latest
     timeout-minutes: 30
     strategy:
@@ -77,18 +77,18 @@ jobs:
           } finally {
             Remove-Item -LiteralPath $env:RESUME_STUDIO_DATA_DIR -Recurse -Force -ErrorAction SilentlyContinue
           }
-      - name: T18 native range, mixed preference, and real export gate
+      - name: T19 date and time native gate
         timeout-minutes: 7
         run: |
           Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
-          $env:T18_THEME = '${{ matrix.theme }}'
-          $env:T18_EXPECTED_SHA = '${{ github.event.pull_request.head.sha }}'
-          if ((git rev-parse HEAD).Trim() -ne $env:T18_EXPECTED_SHA) { throw 'Candidate checkout mismatch' }
-          $env:RESUME_STUDIO_DATA_DIR = Join-Path $env:RUNNER_TEMP ('synthetic-t18-integration-' + [guid]::NewGuid().ToString())
-          $env:RESUME_STUDIO_EVIDENCE_OUT = Join-Path $env:GITHUB_WORKSPACE 't18-field-integration'
+          $env:T19_THEME = '${{ matrix.theme }}'
+          $env:T19_EXPECTED_SHA = '${{ github.event.pull_request.head.sha }}'
+          if ((git rev-parse HEAD).Trim() -ne $env:T19_EXPECTED_SHA) { throw 'Candidate checkout mismatch' }
+          $env:RESUME_STUDIO_DATA_DIR = Join-Path $env:RUNNER_TEMP ('synthetic-t19-date-' + [guid]::NewGuid().ToString())
+          $env:RESUME_STUDIO_EVIDENCE_OUT = Join-Path $env:GITHUB_WORKSPACE 't19-date-fields'
           New-Item -ItemType Directory -Force -Path $env:RESUME_STUDIO_EVIDENCE_OUT | Out-Null
           try {
-            & .\node_modules\.bin\electron.cmd .\validation-theme-t18-field-integration.cjs
+            & .\node_modules\.bin\electron.cmd .\validation-theme-t19-date-fields.cjs
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } finally {
             Remove-Item -LiteralPath $env:RESUME_STUDIO_DATA_DIR -Recurse -Force -ErrorAction SilentlyContinue
@@ -96,10 +96,10 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: t18-final-${{ matrix.theme }}
+          name: t19-date-${{ matrix.theme }}
           path: |
             t17-text-coverage/
             t18-secret-number/
-            t18-field-integration/
+            t19-date-fields/
           if-no-files-found: warn
           retention-days: 3

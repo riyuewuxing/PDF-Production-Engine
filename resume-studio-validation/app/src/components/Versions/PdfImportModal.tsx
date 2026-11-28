@@ -156,7 +156,7 @@ export function PdfImportModal({
               ] as const).map(([key,label]) => (
                 <label key={key} className="flex flex-col gap-1">
                   <span className="font-semibold text-slate-700 studio-ui-primary">{label}</span>
-                  <input {...(key==='birthDate'?{}:fieldSkin(skins,'text'))} data-studio-control="true" type="text" data-native-undo="true" value={form[key] ?? ''} onChange={e=>updateField(key,e.target.value)} className="rounded border border-slate-200 px-2 py-1.5 text-slate-900 studio-ui-border studio-ui-primary" />
+                  <input {...fieldSkin(skins,key==='birthDate'?'date':'text')} data-studio-control="true" type="text" data-native-undo="true" value={form[key] ?? ''} onChange={e=>updateField(key,e.target.value)} className="rounded border border-slate-200 px-2 py-1.5 text-slate-900 studio-ui-border studio-ui-primary" />
                 </label>
               ))}
             </div>

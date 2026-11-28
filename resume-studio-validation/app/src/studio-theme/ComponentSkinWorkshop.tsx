@@ -2,7 +2,7 @@ import { useLayoutEffect,useRef,useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useStudioTheme } from './StudioThemeProvider';
 import { surfaceStyle } from './surfaces';
-import { BUTTON_VARIANTS, ICON_VARIANTS, BUTTON_LABELS, ICON_LABELS, buttonSkin, iconSkin, fieldSkin, FIELD_VARIANTS, FIELD_LABELS, equalSkins, type ComponentSkins } from './componentSkins';
+import { BUTTON_VARIANTS, ICON_VARIANTS, BUTTON_LABELS, ICON_LABELS, buttonSkin, iconSkin, fieldSkin, FIELD_VARIANTS, FIELD_LABELS, DATE_VARIANTS, DATE_LABELS, equalSkins, type ComponentSkins } from './componentSkins';
 
 /** First slice of the workshop. Native modal, local draft, explicit apply.
  * Sample controls are real native buttons; all handlers are local demonstrations. */
@@ -96,6 +96,23 @@ export function ComponentSkinWorkshop() {
           <input type="number" aria-label="数字输入样例" min={1} max={120} step={1} {...fieldSkin(draft,'number')} defaultValue={60} />
           <input type="password" aria-label="不可用密钥样例" autoComplete="off" {...fieldSkin(draft,'password')} disabled defaultValue="synthetic-only" />
           <input type="number" aria-label="只读数字样例" min={1} max={120} step={1} {...fieldSkin(draft,'number')} readOnly value={60} />
+        </div>
+      </section>
+      <section aria-label="日期时间真实样例" className="mt-3 rounded-lg border p-3 studio-ui-border">
+        <h3 className="font-semibold text-sm">日期时间 · 保留原生语义</h3>
+        <p className="text-xs studio-ui-muted">简历日期可为任意原有格式；日历图标仅为装饰。原生日期、时间样例保留系统输入方式。</p>
+        <label className="grid gap-1 text-sm mt-2">日期时间皮肤
+          <select aria-label="日期时间皮肤" value={draft.date??'inherit'} onChange={e=>setDraft(prev=>({...prev,date:e.target.value as ComponentSkins['date']}))}>
+            <option value="inherit">保留当前主题原样</option>{DATE_VARIANTS.map(v=><option key={v} value={v}>{DATE_LABELS[v]}</option>)}
+          </select>
+        </label>
+        <div className="grid gap-3 sm:grid-cols-2 mt-2">
+          <input type="text" aria-label="自由日期样例" {...fieldSkin(draft,'date')} defaultValue="2022.09—至今" className="min-w-0" />
+          <input type="date" aria-label="原生日期样例" {...fieldSkin(draft,'date')} min="2020-01-01" max="2030-12-31" defaultValue="2026-11-28" className="min-w-0" />
+          <input type="datetime-local" aria-label="原生日期时间样例" {...fieldSkin(draft,'date')} defaultValue="2026-11-28T14:30" className="min-w-0" />
+          <input type="time" aria-label="原生时间样例" {...fieldSkin(draft,'date')} defaultValue="14:30" className="min-w-0" />
+          <input type="text" aria-label="不可用日期样例" {...fieldSkin(draft,'date')} disabled defaultValue="待定" className="min-w-0" />
+          <input type="text" aria-label="只读日期样例" {...fieldSkin(draft,'date')} readOnly value="2024年春季" className="min-w-0" />
         </div>
       </section>
       {pending&&<section aria-label="样例危险操作确认" className="mt-3 rounded border p-3 text-sm studio-ui-error-border studio-ui-error-surface">
