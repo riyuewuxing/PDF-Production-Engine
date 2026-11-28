@@ -467,7 +467,7 @@ export function ResumeEditorPane({
         <div className="rounded-lg border border-dashed border-slate-300 studio-ui-border bg-slate-50/70 studio-ui-raised p-3 space-y-2">
           <div className="text-xs font-semibold text-slate-700 studio-ui-primary">模块管理</div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <select data-studio-control="true"
+            <select {...fieldSkin(skins,'select')} data-studio-control="true"
               aria-label="新模块图标"
               value={newSectionIcon}
               onChange={(e) => setNewSectionIcon(e.target.value)}
