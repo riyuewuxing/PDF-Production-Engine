@@ -138,7 +138,7 @@ async function run(){
   await click('自荐信 / 话术');const letter='select[aria-label="自荐信页眉风格"]';row.controls.push({selector:letter,...await read(letter,v)});await capture(v+'-letter',letter);
   await nav('版本母库');await click('对比版本 / 历史快照');
   const compare='[data-studio-region="version-compare-dialog"]',target=compare+' select[aria-label="对照来源"]',kind=compare+' select[aria-label="差异类型"]';
-  row.controls.push({selector:target,...await read(target,v)},{selector:kind,...await read(kind,v)});await capture(v+'-compare',target);
+  row.controls.push({selector:target,...await read(target,v)});await click('读取并对比',compare);row.controls.push({selector:kind,...await read(kind,v)});await capture(v+'-compare',target);
   await press('Escape');await until('compare closed',()=>js(s=>!document.querySelector(s),compare));
   await openFact();row.controls.push({selector:factKind,...await read(factKind,v)},{selector:factTarget,...await read(factTarget,v)});
   await keySelect(factKind,'Home','experience');assert(await js(()=>[...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='确认保存事实')?.disabled));
@@ -166,8 +166,29 @@ async function run(){
  await until('restore size',async()=>{win.setContentSize(1440,900);await sleep(250);return JSON.stringify(win.getContentSize())==='[1440,900]'},10000);
  await stableOpen();await select(sample('单行文本皮肤'),'inherit');await select(sample('数字输入皮肤'),'inherit');await select(sample('日期时间皮肤'),'inherit');await click('应用组件外观',dialog);await close();
  assert.deepEqual(JSON.parse(await prefs()),{schemaVersion:1,skins:{button:'inherit',icon:'inherit'}});assert.equal(await source(),before);await until('paper restored',async()=>sha(await paper())===baseline);await renderPair('restored',await main.store.getResume('runner-fixture'));
+
+ // Explicit native business choice, after the appearance-only isolation checks:
+ // restore synthetic ledger values and verify all non-revision fields are unchanged.
+ await stableOpen();await select(skin,'floating');await click('应用组件外观',dialog);await close();
+ await nav('求职面试');const ledgerBefore=await main.store.getApplications(),statusBefore=await opt(careerStatus);
+ const original=statusBefore.value,index=statusBefore.options.findIndex(o=>o.value===original),next=statusBefore.options.slice(index+1).find(o=>!o.disabled);
+ assert(next);await keySelect(careerStatus,'Down',next.value);
+ const savedStatus=async()=>{const ledger=await main.store.getApplications();return ledger.applications.find(a=>a.company==='合成单位')?.status};
+ await until('actual ledger status committed',async()=>await savedStatus()===next.value,20000);await capture('native-ledger-status-changed',careerStatus);
+ await keySelect(careerStatus,'Up',original);await until('actual ledger status restored',async()=>await savedStatus()===original,20000);
+ const ledgerAfter=await main.store.getApplications(),cleanLedger=l=>{const a=JSON.parse(JSON.stringify(l));delete a.revision;delete a.updatedAt;for(const item of a.applications)if(item.company==='合成单位')delete item.updatedAt;return a};
+ assert.deepEqual(cleanLedger(ledgerAfter),cleanLedger(ledgerBefore));report.explicitLedger={from:original,to:next.value,restored:await savedStatus(),unrelatedFieldsEqual:true};
+ await nav('内容编辑');await ready();await stableOpen();await select(skin,'typeahead');await click('应用组件外观',dialog);await close();
+ await nav('样式底色');await nativeText(fontSearch,'SimSun');assert.deepEqual(await vals(font),['','KaiTi','SimSun']);assert.equal((await state(font)).value,'KaiTi');
+ await keySelect(font,'End','SimSun');const savedFont=async()=>(await main.store.getResume('runner-fixture')).globalSettings.customFontFamily;
+ await until('font choice committed',async()=>await savedFont()==='SimSun',20000);await capture('native-font-choice',font);
+ await nativeText(fontSearch,'KaiTi');assert.deepEqual(await vals(font),['','KaiTi','SimSun']);await keySelect(font,'Up','KaiTi');
+ await until('font choice restored',async()=>await savedFont()==='KaiTi',20000);await nav('内容编辑');await ready();
+ await stableOpen();await select(skin,'inherit');await click('应用组件外观',dialog);await close();assert.deepEqual(JSON.parse(await prefs()),{schemaVersion:1,skins:{button:'inherit',icon:'inherit'}});
+ const restoredSource=JSON.parse(await source()),originalSource=JSON.parse(before);delete restoredSource.doc.updatedAt;delete originalSource.doc.updatedAt;restoredSource.ledger=cleanLedger(restoredSource.ledger);originalSource.ledger=cleanLedger(originalSource.ledger);
+ assert.deepEqual(restoredSource,originalSource);report.explicitFont={from:'KaiTi',to:'SimSun',restored:await savedFont(),unrelatedFieldsEqual:true};
  assert.deepEqual(report.profileWrites,[]);assert.deepEqual(report.factWrites,[]);assert.equal(report.external,0);
- report.checks={distinctSix:true,nativeKeyboard:true,disabledOption:true,actualFontSearch:true,semanticStatus:true,sourceIsolation:true,actualExportPairs:true,forcedColors:true,compact:true,reload:true,independentRestore:true,staticCoverage:true,noExternalNetwork:true};
+ report.checks={explicitLedgerSelection:true,explicitFontSelection:true,distinctSix:true,nativeKeyboard:true,disabledOption:true,actualFontSearch:true,semanticStatus:true,sourceIsolation:true,actualExportPairs:true,forcedColors:true,compact:true,reload:true,independentRestore:true,staticCoverage:true,noExternalNetwork:true};
  report.complete=true;write();
 }
 app.whenReady().then(run).then(()=>{clearTimeout(watchdog);app.exit(0)}).catch(async e=>{clearTimeout(watchdog);report.error=String(e.message||e);write();console.error(e.stack||report.error);try{if(win&&!win.isDestroyed())await capture('failure-state')}catch{}app.exit(1)});
