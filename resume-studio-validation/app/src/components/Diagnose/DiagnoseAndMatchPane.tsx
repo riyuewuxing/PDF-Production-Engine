@@ -907,7 +907,7 @@ export function DiagnoseAndMatchPane({
                 <div className="mt-3 space-y-2 border-t border-slate-200 pt-3 studio-ui-border">
                   {catalog&&<div className="space-y-2 rounded border border-teal-200 bg-white p-2 studio-ui-info-border studio-ui-surface">
                     <label className="block font-semibold">当前模型档案</label>
-                    <select data-studio-control="true" aria-label="当前模型档案" value={aiSettings.profileId} disabled={profileBusy||testingConnection||polishing||tailoring} onChange={e=>{const id=e.target.value;void changeProfile(()=>apiClient.activateAiProfile(id));}} className="w-full rounded border border-slate-300 p-1.5 studio-ui-border">
+                    <select {...fieldSkin(skins,'select')} data-studio-control="true" aria-label="当前模型档案" value={aiSettings.profileId} disabled={profileBusy||testingConnection||polishing||tailoring} onChange={e=>{const id=e.target.value;void changeProfile(()=>apiClient.activateAiProfile(id));}} className="w-full rounded border border-slate-300 p-1.5 studio-ui-border">
                       {catalog.profiles.map(p=><option key={p.profileId} value={p.profileId}>{p.providerLabel} · {p.model}{p.enabled?'':'（未启用）'}</option>)}
                     </select>
                     <button {...buttonSkin(skins)} data-studio-control="true" type="button" disabled={profileBusy||testingConnection||polishing||tailoring} onClick={()=>void changeProfile(()=>apiClient.createAiProfile({...DEFAULT_BYOK_SETTINGS,providerLabel:'新模型档案'}))} className="rounded border border-teal-300 px-2 py-1 studio-ui-info-border">新建模型档案</button>
@@ -983,7 +983,7 @@ export function DiagnoseAndMatchPane({
                     />
                   </div>
                   {supportsDeepSeekThinking(aiSettings.baseUrl,aiSettings.model)&&<div className="space-y-1 rounded border border-slate-200 bg-white p-2 studio-ui-border studio-ui-surface">
-                    <label className="block text-[11px] font-semibold">DeepSeek 思考模式<select data-studio-control="true" aria-label="DeepSeek 思考模式" disabled={profileBusy} value={aiSettings.deepseekThinking??'provider-default'} onChange={e=>setAiSettings(p=>({...p,deepseekThinking:e.target.value as ByokAiSettings['deepseekThinking']}))} className="mt-1 w-full rounded border p-1 studio-ui-border"><option value="disabled">关闭思考 · 短任务优先</option><option value="enabled">开启思考 · 可能更慢</option><option value="provider-default">服务商默认 · 不额外发送参数</option></select></label>
+                    <label className="block text-[11px] font-semibold">DeepSeek 思考模式<select {...fieldSkin(skins,'select')} data-studio-control="true" aria-label="DeepSeek 思考模式" disabled={profileBusy} value={aiSettings.deepseekThinking??'provider-default'} onChange={e=>setAiSettings(p=>({...p,deepseekThinking:e.target.value as ByokAiSettings['deepseekThinking']}))} className="mt-1 w-full rounded border p-1 studio-ui-border"><option value="disabled">关闭思考 · 短任务优先</option><option value="enabled">开启思考 · 可能更慢</option><option value="provider-default">服务商默认 · 不额外发送参数</option></select></label>
                     <p className="text-[10px] text-slate-500 studio-ui-muted">思考与正文共用输出预算；连接测试只发送固定合成文本（显式关闭时64 tokens，其余最多1024且不超过档案上限）。已有档案不会自动换模型。</p>
                   </div>}
                   {/^deepseek-(chat|reasoner)$/.test(aiSettings.model.trim())&&/^(https:\/\/api\.deepseek\.com)(\/v1)?\/?$/.test(aiSettings.baseUrl.trim())&&<p className="rounded bg-amber-50 p-2 text-[11px] text-amber-900 studio-ui-warning-surface studio-ui-warning">旧模型名称已不在当前官方推荐列表。可按需手动改为 deepseek-flash 或 deepseek-v4-pro 后保存；不会自动修改现有档案。</p>}
@@ -1298,7 +1298,7 @@ export function DiagnoseAndMatchPane({
             <div className="space-y-2.5">
               <label className="flex flex-col gap-1">
                 <span className="font-semibold text-slate-800 studio-ui-primary">选择要润色的简历段落</span>
-                <select data-studio-control="true"
+                <select {...fieldSkin(skins,'select')} data-studio-control="true"
                   value={selectedBlock?.key ?? ''}
                   onChange={(e) => {
                     setSelectedBlockKey(e.target.value);

@@ -1,4 +1,5 @@
-import { buttonSkin } from '../../studio-theme/componentSkins';
+import { buttonSkin, fieldSkin } from '../../studio-theme/componentSkins';
+import { matchesOptionSearch, visibleOption } from '../../studio-theme/selectSearch';
 import { useStudioComponentSkins } from '../../studio-theme/StudioThemeProvider';
 import { Check, RefreshCw, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -116,6 +117,9 @@ export function StyleAndColorPane({
   const [systemFonts, setSystemFonts] = useState<string[]>([]);
   const [fontSourceNote, setFontSourceNote] = useState<string>('');
   const [loadingFonts, setLoadingFonts] = useState(false);
+  const [fontSearch,setFontSearch]=useState('');
+  const searchEnabled=skins.select==='typeahead';
+  useEffect(()=>{if(!searchEnabled)setFontSearch('');},[searchEnabled]);
 
   const loadFonts = () => {
     setLoadingFonts(true);
@@ -159,6 +163,13 @@ export function StyleAndColorPane({
     }
     return systemFonts.filter((name) => !recommendedHidden.has(name.toLowerCase()));
   }, [systemFonts]);
+
+  const query=searchEnabled?fontSearch:'';
+  const currentFont=settings.customFontFamily??'';
+  const aliases=(value:string)=>FONT_LOCALIZED_ALIASES[value.toLowerCase()]??[];
+  const shownRecommended=RECOMMENDED_CJK_CUSTOM_FONTS.filter(f=>visibleOption(query,currentFont,f.value,f.label,aliases(f.value)));
+  const shownOther=otherSystemFonts.filter(f=>visibleOption(query,currentFont,f,f,aliases(f)));
+  const matchCount=RECOMMENDED_CJK_CUSTOM_FONTS.filter(f=>matchesOptionSearch(query,f.value,f.label,aliases(f.value))).length+otherSystemFonts.filter(f=>matchesOptionSearch(query,f,f,aliases(f))).length;
 
   const patch = <K extends keyof GlobalSettings>(key: K, value: GlobalSettings[K]) => {
     onChange({ ...settings, [key]: value });
@@ -451,6 +462,7 @@ export function StyleAndColorPane({
           </div>
 
           <div className="rounded-md border border-slate-200 studio-ui-border bg-slate-50/70 studio-ui-raised p-2.5 space-y-2">
+            {searchEnabled&&<div className="space-y-1"><label className="grid gap-1 text-xs">筛选字体选项（不改变当前字体）<input type="search" aria-label="筛选本机字体选项" data-studio-control="true" {...fieldSkin(skins,'text')} value={fontSearch} maxLength={120} onChange={e=>setFontSearch(e.target.value)} className="min-w-0 w-full rounded border px-2 py-1 text-xs studio-ui-border studio-ui-surface studio-ui-primary" /></label><p role="status" className="text-[10px] studio-ui-muted">匹配 {matchCount} 项；默认和当前选项始终保留。</p></div>}
             <label className="flex flex-col gap-1">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-slate-800 studio-ui-primary">本机系统任意字体覆盖</span>
@@ -460,7 +472,7 @@ export function StyleAndColorPane({
                   </span>
                 )}
               </div>
-              <select data-studio-control="true"
+              <select {...fieldSkin(skins,'select')} data-studio-control="true"
                 aria-label="本机任意字体覆盖"
                 value={settings.customFontFamily ?? ''}
                 onChange={(e) => patch('customFontFamily', e.target.value)}
@@ -468,7 +480,7 @@ export function StyleAndColorPane({
               >
                 <option value="">默认（使用上方 8 套精选方案）</option>
                 <optgroup label="常用高质量中英文字体">
-                  {RECOMMENDED_CJK_CUSTOM_FONTS.map((f) => (
+                  {shownRecommended.map((f) => (
                     <option key={f.value} value={f.value}>
                       {f.label}
                       {installedSet.size > 0 && !installedSet.has(f.value.toLowerCase())
@@ -477,9 +489,9 @@ export function StyleAndColorPane({
                     </option>
                   ))}
                 </optgroup>
-                {otherSystemFonts.length > 0 && (
+                {shownOther.length > 0 && (
                   <optgroup label={`本机全部已装字体 (${otherSystemFonts.length})`}>
-                    {otherSystemFonts.map((fontName) => (
+                    {shownOther.map((fontName) => (
                       <option key={fontName} value={fontName}>
                         {fontName}
                       </option>

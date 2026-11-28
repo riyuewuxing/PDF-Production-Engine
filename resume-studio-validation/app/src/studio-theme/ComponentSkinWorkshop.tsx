@@ -2,7 +2,8 @@ import { useLayoutEffect,useRef,useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useStudioTheme } from './StudioThemeProvider';
 import { surfaceStyle } from './surfaces';
-import { BUTTON_VARIANTS, ICON_VARIANTS, BUTTON_LABELS, ICON_LABELS, buttonSkin, iconSkin, fieldSkin, FIELD_VARIANTS, FIELD_LABELS, DATE_VARIANTS, DATE_LABELS, equalSkins, type ComponentSkins } from './componentSkins';
+import { matchesOptionSearch, visibleOption } from './selectSearch';
+import { BUTTON_VARIANTS, ICON_VARIANTS, BUTTON_LABELS, ICON_LABELS, buttonSkin, iconSkin, fieldSkin, FIELD_VARIANTS, FIELD_LABELS, DATE_VARIANTS, DATE_LABELS, SELECT_VARIANTS, SELECT_LABELS, equalSkins, type ComponentSkins } from './componentSkins';
 
 /** First slice of the workshop. Native modal, local draft, explicit apply.
  * Sample controls are real native buttons; all handlers are local demonstrations. */
@@ -15,8 +16,13 @@ export function ComponentSkinWorkshop() {
   const [basis,setBasis]=useState<ComponentSkins>(()=>({...skins}));
   const [count,setCount]=useState(0);
   const [pending,setPending]=useState(false);
+  const [choice,setChoice]=useState('alpha');
+  const [choiceQuery,setChoiceQuery]=useState('');
+  const groups=[{label:'第一组',options:[{value:'alpha',label:'Alpha · 合成甲',disabled:false},{value:'beta',label:'Beta · 合成乙',disabled:false}]},{label:'第二组',options:[{value:'gamma',label:'Gamma · 合成丙',disabled:false},{value:'delta',label:'Delta · 禁用选项',disabled:true}]}];
+  const searchQuery=draft.select==='typeahead'?choiceQuery:'';
+  const countMatches=groups.flatMap(g=>g.options).filter(o=>matchesOptionSearch(searchQuery,o.value,o.label)).length;
   const open=()=>{
-    setDraft({...skins});setBasis({...skins});setCount(0);setPending(false);
+    setDraft({...skins});setBasis({...skins});setCount(0);setPending(false);setChoice('alpha');setChoiceQuery('');
     setOpened(true);
   };
   useLayoutEffect(()=>{if(opened&&dialog.current&&!dialog.current.open)dialog.current.showModal();},[opened]);
@@ -39,13 +45,13 @@ export function ComponentSkinWorkshop() {
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-sm font-medium">普通按钮
-          <select aria-label="普通按钮皮肤" value={draft.button} onChange={e=>setDraft(prev=>({...prev,button:e.target.value as ComponentSkins['button']}))}>
+          <select {...fieldSkin(skins,'select')} aria-label="普通按钮皮肤" value={draft.button} onChange={e=>setDraft(prev=>({...prev,button:e.target.value as ComponentSkins['button']}))}>
             <option value="inherit">保留当前主题原样</option>
             {BUTTON_VARIANTS.map(v=><option key={v} value={v}>{BUTTON_LABELS[v]}</option>)}
           </select>
         </label>
         <label className="grid gap-1 text-sm font-medium">图标按钮
-          <select aria-label="图标按钮皮肤" value={draft.icon} onChange={e=>setDraft(prev=>({...prev,icon:e.target.value as ComponentSkins['icon']}))}>
+          <select {...fieldSkin(skins,'select')} aria-label="图标按钮皮肤" value={draft.icon} onChange={e=>setDraft(prev=>({...prev,icon:e.target.value as ComponentSkins['icon']}))}>
             <option value="inherit">保留当前主题原样</option>
             {ICON_VARIANTS.map(v=><option key={v} value={v}>{ICON_LABELS[v]}</option>)}
           </select>
@@ -73,7 +79,7 @@ export function ComponentSkinWorkshop() {
         <h3 className="font-semibold text-sm">文本编辑控件 · 编辑器试点</h3>
         <div className="grid gap-3 sm:grid-cols-2 mt-2">
           {(['text','multiline'] as const).map(family=><label key={family} className="grid gap-1 text-sm">{family==='text'?'单行文本':'多行文本'}
-            <select aria-label={family==='text'?'单行文本皮肤':'多行文本皮肤'} value={draft[family]??'inherit'} onChange={e=>setDraft(prev=>({...prev,[family]:e.target.value as ComponentSkins[typeof family]}))}>
+            <select {...fieldSkin(skins,'select')} aria-label={family==='text'?'单行文本皮肤':'多行文本皮肤'} value={draft[family]??'inherit'} onChange={e=>setDraft(prev=>({...prev,[family]:e.target.value as ComponentSkins[typeof family]}))}>
               <option value="inherit">保留当前主题原样</option>{FIELD_VARIANTS.map(v=><option key={v} value={v}>{FIELD_LABELS[v]}</option>)}
             </select>
           </label>)}
@@ -88,7 +94,7 @@ export function ComponentSkinWorkshop() {
         <p className="text-xs studio-ui-muted">仅使用合成样例；密钥保持遮蔽，数字保留原生步进和校验。</p>
         <div className="grid gap-3 sm:grid-cols-2 mt-2">
           {(['password','number'] as const).map(family=><label key={family} className="grid gap-1 text-sm">{family==='password'?'密钥输入':'数字输入'}
-            <select aria-label={family==='password'?'密钥输入皮肤':'数字输入皮肤'} value={draft[family]??'inherit'} onChange={e=>setDraft(prev=>({...prev,[family]:e.target.value as ComponentSkins[typeof family]}))}>
+            <select {...fieldSkin(skins,'select')} aria-label={family==='password'?'密钥输入皮肤':'数字输入皮肤'} value={draft[family]??'inherit'} onChange={e=>setDraft(prev=>({...prev,[family]:e.target.value as ComponentSkins[typeof family]}))}>
               <option value="inherit">保留当前主题原样</option>{FIELD_VARIANTS.map(v=><option key={v} value={v}>{FIELD_LABELS[v]}</option>)}
             </select>
           </label>)}
@@ -102,7 +108,7 @@ export function ComponentSkinWorkshop() {
         <h3 className="font-semibold text-sm">日期时间 · 保留原生语义</h3>
         <p className="text-xs studio-ui-muted">简历日期可为任意原有格式；日历图标仅为装饰。原生日期、时间样例保留系统输入方式。</p>
         <label className="grid gap-1 text-sm mt-2">日期时间皮肤
-          <select aria-label="日期时间皮肤" value={draft.date??'inherit'} onChange={e=>setDraft(prev=>({...prev,date:e.target.value as ComponentSkins['date']}))}>
+          <select {...fieldSkin(skins,'select')} aria-label="日期时间皮肤" value={draft.date??'inherit'} onChange={e=>setDraft(prev=>({...prev,date:e.target.value as ComponentSkins['date']}))}>
             <option value="inherit">保留当前主题原样</option>{DATE_VARIANTS.map(v=><option key={v} value={v}>{DATE_LABELS[v]}</option>)}
           </select>
         </label>
@@ -113,6 +119,23 @@ export function ComponentSkinWorkshop() {
           <label className="grid min-w-0 gap-1 text-xs studio-ui-muted"><span>原生时间</span><input type="time" aria-label="原生时间样例" {...fieldSkin(draft,'date')} defaultValue="14:30" className="min-w-0" /></label>
           <label className="grid min-w-0 gap-1 text-xs studio-ui-muted"><span>不可用日期</span><input type="text" aria-label="不可用日期样例" {...fieldSkin(draft,'date')} disabled defaultValue="待定" className="min-w-0" /></label>
           <label className="grid min-w-0 gap-1 text-xs studio-ui-muted"><span>只读日期</span><input type="text" aria-label="只读日期样例" {...fieldSkin(draft,'date')} readOnly value="2024年春季" className="min-w-0" /></label>
+        </div>
+      </section>
+      <section aria-label="下拉选择真实样例" className="mt-3 rounded-lg border p-3 studio-ui-border">
+        <h3 className="font-semibold text-sm">下拉选择 · 原生选项与搜索</h3>
+        <p className="text-xs studio-ui-muted">保留系统下拉、分组、键盘与禁用语义；仅长列表提供显式筛选。</p>
+        <label className="grid gap-1 text-sm mt-2">下拉选择皮肤
+          <select {...fieldSkin(skins,'select')} aria-label="下拉选择皮肤" value={draft.select??'inherit'} onChange={e=>{const value=e.target.value as ComponentSkins['select'];if(value!=='typeahead')setChoiceQuery('');setDraft(prev=>({...prev,select:value}));}}>
+            <option value="inherit">保留当前主题原样</option>{SELECT_VARIANTS.map(v=><option key={v} value={v}>{SELECT_LABELS[v]}</option>)}
+          </select>
+        </label>
+        {draft.select==='typeahead'&&<div className="mt-2 space-y-1"><label className="grid gap-1 text-xs">筛选合成选项<input type="search" aria-label="筛选下拉样例选项" {...fieldSkin(draft,'text')} value={choiceQuery} maxLength={120} onChange={e=>setChoiceQuery(e.target.value)} className="min-w-0 w-full" /></label><p role="status" className="text-xs studio-ui-muted">匹配 {countMatches} 项；当前选项始终保留。</p></div>}
+        <div className="grid gap-3 sm:grid-cols-2 mt-2">
+          <label className="grid min-w-0 gap-1 text-xs"><span>分组下拉样例</span><select aria-label="分组下拉样例" {...fieldSkin(draft,'select')} value={choice} onChange={e=>setChoice(e.target.value)} className="min-w-0 w-full">
+            {groups.map(g=>{const options=g.options.filter(o=>visibleOption(searchQuery,choice,o.value,o.label));return options.length>0?<optgroup label={g.label} key={g.label}>{options.map(o=><option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>)}</optgroup>:null})}
+          </select></label>
+          <label className="grid min-w-0 gap-1 text-xs"><span>不可用下拉样例</span><select aria-label="不可用下拉样例" {...fieldSkin(draft,'select')} disabled defaultValue="locked" className="min-w-0 w-full"><option value="locked">合成锁定状态</option></select></label>
+          <p className="text-xs studio-ui-muted" aria-live="polite">当前样例选项：{choice}</p>
         </div>
       </section>
       {pending&&<section aria-label="样例危险操作确认" className="mt-3 rounded border p-3 text-sm studio-ui-error-border studio-ui-error-surface">

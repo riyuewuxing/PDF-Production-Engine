@@ -1,5 +1,5 @@
 import { useStudioComponentSkins } from '../../studio-theme/StudioThemeProvider';
-import { buttonSkin } from '../../studio-theme/componentSkins';
+import { fieldSkin, buttonSkin } from '../../studio-theme/componentSkins';
 import {useStudioThemeId} from '../../studio-theme/StudioThemeProvider';
 import {surfaceStyle} from '../../studio-theme/surfaces';
 import {useEffect,useRef,useState} from 'react';
@@ -102,8 +102,8 @@ export function CareerAiPanel(props:Props){
   return <section data-studio-region="career-ai" data-studio-surface="panel" data-studio-theme={themeId} style={surfaceStyle(themeId,'panel')} aria-label="求职文案 AI 精修" className="space-y-2 rounded-lg border border-teal-200 bg-teal-50/60 p-3 text-[11px] text-slate-800 studio-ui-selected-border studio-ui-selected studio-ui-primary">
     <div className="flex items-center gap-1.5 font-bold text-teal-900 studio-ui-selected-text"><Sparkles size={14}/>求职文案 AI 精修</div>
     <p>独立选择已保存的模型档案；发送前逐字预览，身份信息使用本地占位符。结果仅供审阅，不会自动覆盖或投递。</p>
-    {catalog?<><label className="block">本次文案模型<select data-studio-control="true" aria-label="本次文案模型" value={profileId} disabled={locked} onChange={e=>{setProfileId(e.target.value);setPreview(null);setProposal(null);setConfirmed(false);}} className="mt-1 w-full rounded border bg-white p-1.5 studio-ui-surface studio-ui-border studio-ui-primary">{catalog.profiles.map(p=><option key={p.profileId} value={p.profileId}>{p.providerLabel} · {p.model}{p.enabled?'':'（未启用）'}</option>)}</select></label>
-      <label className="block">精修对象<select data-studio-control="true" aria-label="文案精修对象" value={kind} disabled={locked} onChange={e=>{setKind(e.target.value as CareerAiKind);setPreview(null);setProposal(null);setConfirmed(false);}} className="mt-1 w-full rounded border bg-white p-1.5 studio-ui-surface studio-ui-border studio-ui-primary">{Object.entries(CAREER_AI_LABELS).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+    {catalog?<><label className="block">本次文案模型<select {...fieldSkin(skins,'select')} data-studio-control="true" aria-label="本次文案模型" value={profileId} disabled={locked} onChange={e=>{setProfileId(e.target.value);setPreview(null);setProposal(null);setConfirmed(false);}} className="mt-1 w-full rounded border bg-white p-1.5 studio-ui-surface studio-ui-border studio-ui-primary">{catalog.profiles.map(p=><option key={p.profileId} value={p.profileId}>{p.providerLabel} · {p.model}{p.enabled?'':'（未启用）'}</option>)}</select></label>
+      <label className="block">精修对象<select {...fieldSkin(skins,'select')} data-studio-control="true" aria-label="文案精修对象" value={kind} disabled={locked} onChange={e=>{setKind(e.target.value as CareerAiKind);setPreview(null);setProposal(null);setConfirmed(false);}} className="mt-1 w-full rounded border bg-white p-1.5 studio-ui-surface studio-ui-border studio-ui-primary">{Object.entries(CAREER_AI_LABELS).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
       <details className="rounded border border-slate-200 bg-white p-2 space-y-2 studio-ui-border studio-ui-surface studio-ui-primary">
         <summary data-studio-control="true" className="cursor-pointer font-semibold">本地事实资料库 · 文案选择（{factIds.length} 条）</summary>
         <p>仅当前版本关联的本人确认、允许外发的事实可逐次选择。默认不发送；证据位置仅本地展示。新增、更正或撤销请前往诊断优化。</p>

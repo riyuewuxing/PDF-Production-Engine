@@ -564,7 +564,7 @@ export function JobCareerPane({
                     />
                   </div>
                   <div className="flex items-center gap-2">
-                    <select data-studio-control="true"
+                    <select {...fieldSkin(skins,'select')} data-studio-control="true"
                       aria-label="关联本地简历版本"
                       value={slugDraft}
                       onChange={(e) => setSlugDraft(e.target.value)}
@@ -662,7 +662,7 @@ export function JobCareerPane({
                           </div>
 
                           <div className="flex flex-wrap items-center justify-between gap-1.5">
-                            <select data-studio-control="true"
+                            <select {...fieldSkin(skins,'select')} data-studio-control="true"
                               aria-label={`${item.company} 状态`} data-studio-career-status={item.status}
                               value={item.status}
                               onChange={(e) =>
@@ -857,7 +857,7 @@ export function JobCareerPane({
                   </div>
                   <label className="flex items-center justify-between gap-2 text-[11px] text-slate-700 studio-ui-primary">
                     <span className="shrink-0">PDF 页眉风格</span>
-                    <select data-studio-control="true"
+                    <select {...fieldSkin(skins,'select')} data-studio-control="true"
                       aria-label="自荐信页眉风格"
                       value={headerVariantMode}
                       onChange={(e) =>

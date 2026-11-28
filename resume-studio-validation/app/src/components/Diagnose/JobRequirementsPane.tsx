@@ -223,7 +223,7 @@ export function JobRequirementsPane({document,slug,jdText,pdfOrigin,onJdTextChan
       <div className="flex flex-wrap gap-2 text-slate-700 studio-ui-primary"><span>候选 {session.clauses.length} 条</span><span>已记录 {totals.length} 条</span><span>本人标记硬条件 {totals.filter(r=>r.priority==='mandatory').length}</span><span>自述支持 {totals.filter(r=>r.outcome==='supported').length}</span><span>缺口 {totals.filter(r=>r.outcome==='gap').length}</span></div>
       <button {...buttonSkin(skins)} data-studio-control="true" type="button" disabled={busy||!window.resumeDesktop?.facts} onClick={load} className="rounded border bg-white px-2 py-1 studio-ui-surface studio-ui-border">加载 / 刷新岗位事实依据</button>
       <div className="text-slate-600 studio-ui-muted">{bank?'本地事实版本已读取：'+checkedAt:'尚未加载独立事实库，仅显示简历自述。'} 事实库变化后请刷新；保存核对结果时再次校验已加载的版本。</div>
-      <label className="block">选择候选条款<select data-studio-control="true" aria-label="岗位候选条款" disabled={busy} value={active} onChange={e=>select(e.target.value)} className="mt-1 w-full rounded border bg-white p-1.5 studio-ui-surface studio-ui-border">
+      <label className="block">选择候选条款<select {...fieldSkin(skins,'select')} data-studio-control="true" aria-label="岗位候选条款" disabled={busy} value={active} onChange={e=>select(e.target.value)} className="mt-1 w-full rounded border bg-white p-1.5 studio-ui-surface studio-ui-border">
         {session.clauses.map((c,i)=>{const page=jobPdfPageForRange(pdfOrigin,c.start,c.end);return <option key={c.id} value={c.id}>{i+1}. {page!==undefined?'PDF 第 '+page+' 页 · 提取文本':''}第 {c.line} 行 · {c.quote.slice(0,68)}{reviews[c.id]?' · 已记录':''}</option>})}
       </select></label>
       {clause&&<div className="space-y-2 rounded border border-indigo-200 bg-white p-2 studio-ui-info-border studio-ui-surface">
@@ -231,8 +231,8 @@ export function JobRequirementsPane({document,slug,jdText,pdfOrigin,onJdTextChan
         <blockquote aria-label="岗位条款原文" className="whitespace-pre-wrap rounded bg-slate-50 p-2 text-slate-900 studio-ui-raised studio-ui-primary">{clause.quote}</blockquote>
         <p>类别线索：{clause.categories.join(' / ')} · 规则提示：{priorityLabel[clause.priorityHint]}（未自动采纳）</p>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <label>本人判定条件类型<select data-studio-control="true" aria-label="岗位条件类型" disabled={busy} value={draft.priority} onChange={e=>{const priority=e.target.value as RequirementPriority;setDraft(d=>priority==='not-requirement'?{...d,priority,outcome:'unchecked',evidenceIds:[]}:{...d,priority});}} className="mt-1 w-full rounded border p-1.5 studio-ui-border">{Object.entries(priorityLabel).map(([k,v])=><option value={k} key={k}>{v}</option>)}</select></label>
-          <label>本人核对结果<select data-studio-control="true" aria-label="岗位核对结果" disabled={busy||draft.priority==='not-requirement'} value={draft.outcome} onChange={e=>setDraft(d=>({...d,outcome:e.target.value as RequirementOutcome}))} className="mt-1 w-full rounded border p-1.5 studio-ui-border">{Object.entries(outcomeLabel).map(([k,v])=><option value={k} key={k}>{v}</option>)}</select></label>
+          <label>本人判定条件类型<select {...fieldSkin(skins,'select')} data-studio-control="true" aria-label="岗位条件类型" disabled={busy} value={draft.priority} onChange={e=>{const priority=e.target.value as RequirementPriority;setDraft(d=>priority==='not-requirement'?{...d,priority,outcome:'unchecked',evidenceIds:[]}:{...d,priority});}} className="mt-1 w-full rounded border p-1.5 studio-ui-border">{Object.entries(priorityLabel).map(([k,v])=><option value={k} key={k}>{v}</option>)}</select></label>
+          <label>本人核对结果<select {...fieldSkin(skins,'select')} data-studio-control="true" aria-label="岗位核对结果" disabled={busy||draft.priority==='not-requirement'} value={draft.outcome} onChange={e=>setDraft(d=>({...d,outcome:e.target.value as RequirementOutcome}))} className="mt-1 w-full rounded border p-1.5 studio-ui-border">{Object.entries(outcomeLabel).map(([k,v])=><option value={k} key={k}>{v}</option>)}</select></label>
         </div>
         {draft.priority!=='not-requirement'&&<>
           <label className="block">本地依据搜索<input {...fieldSkin(skins,'text')} data-studio-control="true" aria-label="搜索岗位依据" disabled={busy} value={query} onChange={e=>setQuery(e.target.value)} placeholder="学校、证书、经历或来源" className="mt-1 w-full rounded border p-1.5 studio-ui-border"/></label>
@@ -256,7 +256,7 @@ export function JobRequirementsPane({document,slug,jdText,pdfOrigin,onJdTextChan
         </button>;})}
       </div>
       {desktop&&<div className="space-y-1 rounded border bg-white p-2 studio-ui-surface studio-ui-border">
-        <label className="block">可选：关联已有永久投递快照<select data-studio-control="true" aria-label="关联岗位核对投递" disabled={busy||!canUseLedger} value={applicationId} onChange={e=>setApplicationId(e.target.value)} className="mt-1 w-full rounded border p-1.5 studio-ui-border">
+        <label className="block">可选：关联已有永久投递快照<select {...fieldSkin(skins,'select')} data-studio-control="true" aria-label="关联岗位核对投递" disabled={busy||!canUseLedger} value={applicationId} onChange={e=>setApplicationId(e.target.value)} className="mt-1 w-full rounded border p-1.5 studio-ui-border">
           <option value="">不关联投递</option>
           {eligibleApplications.map(a=><option key={a.id} value={a.id}>{a.company} · {a.role} · {a.appliedDate}</option>)}
         </select></label>

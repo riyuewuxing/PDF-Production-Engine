@@ -109,7 +109,7 @@ export function StudioHeader({
         </span>
         <span className="h-4 w-px bg-slate-700 studio-chrome-raised studio-chrome-divider" />
 
-        <select
+        <select {...fieldSkin(skins,'select')}
           aria-label="快速切换简历版本"
           value={activeSlug}
           onChange={(e) => onSwitchVersion(e.target.value)}

@@ -277,7 +277,7 @@ export function QuickLogApplicationModal({
                 placeholder="编内 / 薪资"
                 className="min-w-0 flex-1 rounded border border-slate-700 bg-slate-900 px-2 py-1.5 text-white focus:border-teal-400 focus:outline-none studio-ui-border studio-ui-fill studio-ui-on-fill studio-ui-focus-border"
               />
-              <select data-studio-control="true"
+              <select {...fieldSkin(skins,'select')} data-studio-control="true"
                 value={status}
                 onChange={(e) => setStatus(e.target.value as ApplicationStatus)}
                 aria-label="初始投递状态"
