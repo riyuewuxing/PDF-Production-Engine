@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import {useState} from 'react';
-import {cleanup,fireEvent,render,screen,within,waitFor} from '@testing-library/react';
+import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
 import {COMPONENT_SKINS_KEY,DEFAULT_COMPONENT_SKINS,SELECT_VARIANTS,applyComponentSkins,readComponentSkins,fieldSkin,equalSkins} from './componentSkins';
 import {matchesOptionSearch,visibleOption} from './selectSearch';
@@ -90,7 +90,7 @@ describe('native grouped sample and theme picker',()=>{
 });
 describe('real font search and protected fact selection',()=>{
  it('filters real fonts without writing settings, retains current option and restores all options',async()=>{
-  vi.spyOn(apiClient,'listSystemFonts').mockResolvedValue({fonts:['KaiTi','Arial','Synthetic Wide'],note:'synthetic'});
+  vi.spyOn(apiClient,'listSystemFonts').mockResolvedValue({fonts:['KaiTi','Arial','Synthetic Wide'],source:'fallback',note:'synthetic'});
   localStorage.setItem(COMPONENT_SKINS_KEY,enc(5,{...DEFAULT_COMPONENT_SKINS,select:'typeahead'}));
   const initial=GlobalSettingsSchema.parse({customFontFamily:'KaiTi'}),changed=vi.fn();
   function Harness(){const [settings,setSettings]=useState(initial);return <><StyleAndColorPane settings={settings} onChange={s=>{changed(s);setSettings(s)}}/><Change/></>}
