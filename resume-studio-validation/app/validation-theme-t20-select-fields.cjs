@@ -87,7 +87,7 @@ function inventory(){
 }
 async function run(){
  report.exports={};report.profileWrites=[];report.factWrites=[];report.inventory=inventory();write();
- assert.equal(report.inventory.missing.length,0,JSON.stringify(report.inventory.missing));assert.equal(report.inventory.found.length,36,JSON.stringify(report.inventory.found));
+ assert.equal(report.inventory.missing.length,0,JSON.stringify(report.inventory.missing));assert.equal(report.inventory.found.length,38,JSON.stringify(report.inventory.found));
  session.defaultSession.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*']},(_d,cb)=>{report.external++;write();cb({cancel:true})});
  global.fetch=async()=>{report.external++;write();throw Error('unexpected external request')};
  assert(process.env.T20_EXPECTED_SHA&&/^[a-f0-9]{40}$/.test(process.env.T20_EXPECTED_SHA));
