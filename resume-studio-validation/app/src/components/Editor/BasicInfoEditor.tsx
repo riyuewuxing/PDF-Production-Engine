@@ -153,7 +153,7 @@ export function BasicInfoEditor({ basic, onChange, onImmediateChange }: BasicInf
             >
               {field.label}
             </label>
-            <input {...(field.key==='birthDate'?{}:fieldSkin(skins,'text'))} data-studio-control="true"
+            <input {...fieldSkin(skins,field.key==='birthDate'?'date':'text')} data-studio-control="true"
               id={`basic-field-${field.key}`}
               type="text"
               value={getCoreValue(field.key)}
