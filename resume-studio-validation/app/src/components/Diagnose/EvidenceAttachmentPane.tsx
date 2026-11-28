@@ -115,7 +115,7 @@ export function EvidenceAttachmentPane(props:Props){
         <div className="font-semibold">关联新的本地文件</div>
         <p>支持 PDF、PNG、JPG、UTF-8 TXT；单文件 {MAX_EVIDENCE_FILE_BYTES/1048576} MB，目录最多 {MAX_EVIDENCE_VAULT_BYTES/1048576} MB。只复制明确选择的文件，不扫描目录、不自动打开附件。</p>
         <label className="block">来源说明（可选）<textarea {...fieldSkin(skins,'multiline')} data-studio-control="true" aria-label="附件来源说明" disabled={locked} rows={2} maxLength={500} value={note} onChange={e=>{setNote(e.target.value);setConsent(false);}} className="mt-1 w-full rounded border p-1.5 studio-ui-border"/></label>
-        <label className="flex items-start gap-1"><input data-studio-control="true" type="checkbox" disabled={locked} checked={consent} onChange={e=>setConsent(e.target.checked)}/>我确认将选择的附件复制到本地并关联该事实，不允许自动外发</label>
+        <label className="flex items-start gap-1"><input {...fieldSkin(skins,'checkbox')} data-studio-control="true" type="checkbox" disabled={locked} checked={consent} onChange={e=>setConsent(e.target.checked)}/>我确认将选择的附件复制到本地并关联该事实，不允许自动外发</label>
         <button {...buttonSkin(skins,'primary')} data-studio-control="true" type="button" disabled={locked||!consent||audit?.indexMissingWithFiles===true||index.entries.length>=MAX_EVIDENCE_RECORDS} onClick={attach} className="rounded bg-indigo-700 px-2 py-1 text-white disabled:opacity-50 studio-ui-fill studio-ui-on-fill">选择文件并关联证据</button>
       </div>:<p className="text-slate-600 studio-ui-muted">只有当前版本的有效原始事实可新增附件；历史或其他版本记录仍可本地追溯。</p>}
     </>}

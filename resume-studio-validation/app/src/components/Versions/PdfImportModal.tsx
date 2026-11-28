@@ -106,7 +106,7 @@ export function PdfImportModal({
           {form.sourceKind==='docx' && <div ref={scopeRef} tabIndex={-1} data-import-review-scope="true" className="col-span-full space-y-1 rounded border border-amber-300 bg-amber-50 p-2 text-amber-950 studio-ui-warning-border studio-ui-warning-surface studio-ui-warning">
             <p className="font-semibold">DOCX 文字导入范围（请与原始 Word 文件核对）</p>
             <ul className="list-disc pl-5">{(form.importWarnings??[]).map((warning,i)=><li key={i}>{warning}</li>)}</ul>
-            <label className="flex items-start gap-2"><input data-studio-control="true" type="checkbox" checked={docxReviewed} disabled={busy} onChange={e=>setDocxReviewed(e.target.checked)} />我已了解提取范围及未导入部分，并核对正文候选内容。</label>
+            <label className="flex items-start gap-2"><input {...fieldSkin(skins,'checkbox')} data-studio-control="true" type="checkbox" checked={docxReviewed} disabled={busy} onChange={e=>setDocxReviewed(e.target.checked)} />我已了解提取范围及未导入部分，并核对正文候选内容。</label>
           </div>}
           {/* Left: Editable parsed blocks */}
           <fieldset ref={fieldsRef} tabIndex={-1} data-import-review-fields="true" disabled={busy} className="min-w-0 space-y-2.5">

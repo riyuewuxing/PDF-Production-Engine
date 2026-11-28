@@ -197,7 +197,7 @@ export function JobRequirementsPane({document,slug,jdText,pdfOrigin,onJdTextChan
       <p>历史档案不会自动成为当前结论；恢复时重新校验原文、版本、事实和内容。仅本地保存，不进入模型请求。</p>
       {!canUseLedger&&<p className="text-amber-800 studio-ui-warning">{ledger.error||'台账尚未就绪或存在未保存草稿。'} 请在投递台账处理保存、重试或重载。</p>}
       <button {...buttonSkin(skins)} data-studio-control="true" type="button" disabled={busy||ledger.loading||ledger.saving||ledger.dirty} onClick={()=>void task(async()=>{await careerLedger.load();setNotice('已读取本地核对档案。');})} className="rounded border px-2 py-1 studio-ui-border">刷新本地核对档案</button>
-      {!queueTask&&<label className="flex items-center gap-1"><input data-studio-control="true" type="checkbox" checked={showAllArchives} disabled={busy} onChange={e=>setShowAllArchives(e.target.checked)}/>显示全部简历版本的历史档案</label>}
+      {!queueTask&&<label className="flex items-center gap-1"><input {...fieldSkin(skins,'switch')} data-studio-control="true" type="checkbox" checked={showAllArchives} disabled={busy} onChange={e=>setShowAllArchives(e.target.checked)}/>显示全部简历版本的历史档案</label>}
       {queueTask&&<p>仅显示当前岗位任务的核对档案，不会载入其他岗位的原文或记录。</p>}
       {visibleArchives.map(a=>{const clauses=historicalClauses(a);return <div key={a.id} className="space-y-1 rounded border p-2 studio-ui-border">
         <div className="font-medium">{new Date(a.createdAt).toLocaleString()} · {a.rows.length} 条人工核对 · {a.slug===slug&&a.docId===document.id?'当前简历':a.slug+'（其他版本）'}</div>
@@ -240,7 +240,7 @@ export function JobRequirementsPane({document,slug,jdText,pdfOrigin,onJdTextChan
           <div aria-label="岗位本地依据列表" className="max-h-52 space-y-1 overflow-auto">
             {!filtered.length&&<p>无匹配本地依据，仍可标记待核对或缺口。</p>}
             {filtered.map(({e,hints})=><label key={e.id} className="block rounded border p-2 studio-ui-border">
-              <span className="flex items-start gap-1 font-semibold"><input data-studio-control="true" type="checkbox" aria-label={'岗位依据 '+e.label+' '+e.text.slice(0,100)} disabled={busy||(!draft.evidenceIds.includes(e.id)&&draft.evidenceIds.length>=5)} checked={draft.evidenceIds.includes(e.id)} onChange={event=>toggle(e.id,event.target.checked)}/>{e.kind==='fact'?'本人确认事实（非独立鉴真）':'简历自述'} · {e.label}</span>
+              <span className="flex items-start gap-1 font-semibold"><input {...fieldSkin(skins,'checkbox')} data-studio-control="true" type="checkbox" aria-label={'岗位依据 '+e.label+' '+e.text.slice(0,100)} disabled={busy||(!draft.evidenceIds.includes(e.id)&&draft.evidenceIds.length>=5)} checked={draft.evidenceIds.includes(e.id)} onChange={event=>toggle(e.id,event.target.checked)}/>{e.kind==='fact'?'本人确认事实（非独立鉴真）':'简历自述'} · {e.label}</span>
               <span className="block whitespace-pre-wrap">{e.text}</span>
               {!!e.reference&&<span className="block text-slate-600 studio-ui-muted">本地来源：{e.reference}</span>}
               {!!hints.length&&<span className="block text-indigo-800 studio-ui-info">文字线索：{hints.join('、')}</span>}

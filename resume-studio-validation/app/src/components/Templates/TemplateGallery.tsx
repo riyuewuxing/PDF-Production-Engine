@@ -573,7 +573,7 @@ export function TemplateGallery({
           </div>
 
           <label className="inline-flex cursor-pointer items-center gap-1 text-slate-300 studio-ui-muted">
-            <input data-studio-control="true"
+            <input {...fieldSkin(skins,'switch')} data-studio-control="true"
               type="checkbox"
               checked={fillDemoAvatar}
               onChange={(e) => setFillDemoAvatar(e.target.checked)}
@@ -584,7 +584,7 @@ export function TemplateGallery({
           </label>
 
           <label className="inline-flex cursor-pointer items-center gap-1 text-slate-300 studio-ui-muted">
-            <input data-studio-control="true"
+            <input {...fieldSkin(skins,'switch')} data-studio-control="true"
               type="checkbox"
               checked={applyRecommendedColor}
               onChange={(e) => setApplyRecommendedColor(e.target.checked)}

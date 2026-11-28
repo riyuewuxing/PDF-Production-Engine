@@ -549,7 +549,7 @@ export function StyleAndColorPane({
             </label>
 
             <label className="inline-flex cursor-pointer items-center gap-2 text-slate-700 studio-ui-primary">
-              <input data-studio-control="true"
+              <input {...fieldSkin(skins,'switch')} data-studio-control="true"
                 type="checkbox"
                 checked={settings.tabularNums !== false}
                 onChange={(e) => patch('tabularNums', e.target.checked)}
@@ -664,7 +664,7 @@ export function StyleAndColorPane({
 
           <div className="flex flex-col gap-2 pt-1">
             <label className="inline-flex cursor-pointer items-center gap-2 text-slate-700 studio-ui-primary">
-              <input data-studio-control="true"
+              <input {...fieldSkin(skins,'switch')} data-studio-control="true"
                 type="checkbox"
                 checked={settings.useIconMode}
                 onChange={(e) => patch('useIconMode', e.target.checked)}
@@ -673,7 +673,7 @@ export function StyleAndColorPane({
               <span>显示基础信息图标</span>
             </label>
             <label className="inline-flex cursor-pointer items-center gap-2 text-slate-700 studio-ui-primary">
-              <input data-studio-control="true"
+              <input {...fieldSkin(skins,'switch')} data-studio-control="true"
                 type="checkbox"
                 checked={settings.showPageGuide}
                 onChange={(e) => patch('showPageGuide', e.target.checked)}
@@ -682,7 +682,7 @@ export function StyleAndColorPane({
               <span>显示 297mm 单页红线警戒标尺</span>
             </label>
             <label className="inline-flex cursor-pointer items-center gap-2 text-slate-700 studio-ui-primary">
-              <input data-studio-control="true"
+              <input {...fieldSkin(skins,'switch')} data-studio-control="true"
                 type="checkbox"
                 checked={settings.avoidItemSplit}
                 onChange={(e) => patch('avoidItemSplit', e.target.checked)}
@@ -691,7 +691,7 @@ export function StyleAndColorPane({
               <span>防单条经历跨页劈断（推荐开启）</span>
             </label>
             <label className="inline-flex cursor-pointer items-center gap-2 text-slate-700 studio-ui-primary">
-              <input data-studio-control="true"
+              <input {...fieldSkin(skins,'switch')} data-studio-control="true"
                 type="checkbox"
                 checked={settings.autoCjkSpacing}
                 onChange={(e) => patch('autoCjkSpacing', e.target.checked)}

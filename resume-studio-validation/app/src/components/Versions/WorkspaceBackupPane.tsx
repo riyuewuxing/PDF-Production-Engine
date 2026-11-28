@@ -70,7 +70,7 @@ export function WorkspaceBackupPane({onFlush,recoveryOnly=false}:{onFlush:()=>Pr
     </div>
     {inspection&&<div ref={reviewRef} className="space-y-2 scroll-mt-44">
       <p className="break-all">{inspection.folder}</p><Summary value={inspection}/>
-      <label className="flex items-start gap-1"><input data-studio-control="true" type="checkbox" aria-label="确认恢复到独立新工作区" checked={confirmed} disabled={!!busy} onChange={e=>setConfirmed(e.target.checked)}/>我已检查备份范围及异常提示，确认仅恢复到独立新工作区，不切换或覆盖当前工作区。</label>
+      <label className="flex items-start gap-1"><input {...fieldSkin(skins,'checkbox')} data-studio-control="true" type="checkbox" aria-label="确认恢复到独立新工作区" checked={confirmed} disabled={!!busy} onChange={e=>setConfirmed(e.target.checked)}/>我已检查备份范围及异常提示，确认仅恢复到独立新工作区，不切换或覆盖当前工作区。</label>
       <button {...buttonSkin(skins,'primary')} data-studio-control="true" type="button" disabled={!!busy||!confirmed} className="rounded bg-teal-700 studio-ui-fill px-2 py-1.5 text-white studio-ui-on-fill disabled:opacity-50" onClick={()=>void run('正在恢复到新工作区',async()=>{
         const basis=inspection;setInspection(null);setConfirmed(false);
         const restored=await bridge.restore(basis.token,'RESTORE_TO_NEW_WORKSPACE');
@@ -84,7 +84,7 @@ export function WorkspaceBackupPane({onFlush,recoveryOnly=false}:{onFlush:()=>Pr
     {launchInspection&&<div ref={reviewRef} aria-label="独立工作区打开确认" className="space-y-2 scroll-mt-44 rounded border border-teal-300 studio-ui-selected-border bg-white studio-ui-surface p-2">
       <p className="font-semibold">准备打开独立恢复工作区</p><p className="break-all">{launchInspection.folder}</p><Summary value={launchInspection} timeLabel="检查时间"/>
       <p>这是恢复副本的当前数据检查，不是与原始备份的历史一致性证明。新窗口使用独立数据与浏览器配置，当前窗口及未保存内容不会被关闭或切换。</p>
-      <label className="flex items-start gap-1"><input data-studio-control="true" type="checkbox" aria-label="确认打开独立恢复工作区" checked={launchConfirmed} disabled={!!busy} onChange={e=>setLaunchConfirmed(e.target.checked)}/>我确认在新窗口打开上述工作区，之后的编辑仅属于该工作区。</label>
+      <label className="flex items-start gap-1"><input {...fieldSkin(skins,'checkbox')} data-studio-control="true" type="checkbox" aria-label="确认打开独立恢复工作区" checked={launchConfirmed} disabled={!!busy} onChange={e=>setLaunchConfirmed(e.target.checked)}/>我确认在新窗口打开上述工作区，之后的编辑仅属于该工作区。</label>
       <button {...buttonSkin(skins,'primary')} data-studio-control="true" type="button" disabled={!!busy||!launchConfirmed} className="rounded bg-teal-700 studio-ui-fill px-2 py-1.5 text-white studio-ui-on-fill disabled:opacity-50" onClick={()=>void run('正在启动并等待独立窗口就绪',async()=>{
         const basis=launchInspection;setLaunchInspection(null);setLaunchConfirmed(false);
         const opened=await bridge.launch?.(basis.token,'OPEN_INDEPENDENT_WORKSPACE');
