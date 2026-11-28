@@ -154,7 +154,7 @@ export function VersionCompareModal({activeSlug,activeDoc,summaries,masterSummar
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex flex-wrap gap-1" aria-label="差异分类">{CATEGORIES.map(([key,label])=><button data-studio-control="true" type="button" aria-pressed={category===key} key={key} onClick={()=>{setCategory(key);changePage(0);}} className={'rounded border px-2 py-1 '+(category===key?'border-slate-900 bg-slate-900 text-white studio-ui-selected-border studio-ui-fill studio-ui-on-fill':'border-slate-300 studio-ui-border')}>{label}</button>)}</div>
             <label className="flex items-center gap-1">类型<select {...fieldSkin(skins,'select')} data-studio-control="true" aria-label="差异类型" value={kind} onChange={e=>{setKind(e.target.value as typeof kind);changePage(0);}} className="rounded border border-slate-300 p-1 studio-ui-border"><option value="all">全部类型</option>{Object.entries(KINDS).map(([k,label])=><option key={k} value={k}>{label}</option>)}</select></label>
-            {shown.diff.hiddenFieldCount>0&&<label className="flex items-center gap-1 text-amber-900 studio-ui-warning"><input data-studio-control="true" type="checkbox" checked={reveal} onChange={e=>setReveal(e.target.checked)}/>显示隐藏原值（含个人信息）</label>}
+            {shown.diff.hiddenFieldCount>0&&<label className="flex items-center gap-1 text-amber-900 studio-ui-warning"><input {...fieldSkin(skins,'checkbox')} data-studio-control="true" type="checkbox" checked={reveal} onChange={e=>setReveal(e.target.checked)}/>显示隐藏原值（含个人信息）</label>}
           </div>
         </>}
       </div>

@@ -235,3 +235,64 @@
     [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin]:disabled {color:GrayText!important;}
   }
 }
+
+/* T21: explicit native binary controls only. State is always owned by the
+ * existing checkbox; no simulated button, event handler, animation or paper rule. */
+@media screen {
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="checkbox"][data-studio-skin],
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="switch"][data-studio-skin] {
+    appearance:none; box-sizing:border-box; display:inline-grid; place-items:center; position:relative;
+    flex:none; inline-size:18px; block-size:18px; min-inline-size:18px;
+    padding:0; border:1px solid var(--studio-text); border-radius:3px;
+    background:var(--studio-field); color:var(--studio-text); box-shadow:none;
+    vertical-align:middle; cursor:pointer; transition:none;
+  }
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="checkbox"][data-studio-skin]:checked {
+    background:var(--studio-accent-fill);color:var(--studio-on-accent);border-color:var(--studio-text);
+  }
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="checkbox"][data-studio-skin]:checked::after {
+    content:"";inline-size:5px;block-size:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg);
+  }
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="checkbox"][data-studio-skin]:indeterminate::after {
+    content:"";inline-size:10px;block-size:0;border:0;border-top:2px solid currentColor;transform:none;
+  }
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="checkbox"][data-studio-skin="soft"] {border-radius:7px;box-shadow:inset 0 0 0 2px var(--studio-raised);}
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="checkbox"][data-studio-skin="outline"] {border-width:2px;}
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="checkbox"][data-studio-skin="outline"]:checked {background:var(--studio-field);color:var(--studio-text);}
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="checkbox"][data-studio-skin="card"] {border-radius:5px;}
+  [data-studio-surface][data-studio-theme] label:has(>input[type="checkbox"][data-studio-skin-family="checkbox"][data-studio-skin="card"]),
+  [data-studio-surface][data-studio-theme] label:has(>span>input[type="checkbox"][data-studio-skin-family="checkbox"][data-studio-skin="card"]) {outline:1px solid var(--studio-border);outline-offset:2px;border-radius:4px;}
+  [data-studio-surface][data-studio-theme] label:has(>input[type="checkbox"][data-studio-skin-family="checkbox"][data-studio-skin="card"]:checked),
+  [data-studio-surface][data-studio-theme] label:has(>span>input[type="checkbox"][data-studio-skin-family="checkbox"][data-studio-skin="card"]:checked) {outline-color:var(--studio-text);}
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="checkbox"][data-studio-skin="marker"] {border-radius:0;border-inline-start-width:4px;}
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="checkbox"][data-studio-skin="compact"] {inline-size:16px;min-inline-size:16px;block-size:16px;border-radius:1px;}
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="switch"][data-studio-skin] {
+    inline-size:34px;min-inline-size:34px;block-size:18px;border-radius:9px;
+  }
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="switch"][data-studio-skin]::before {
+    content:"";position:absolute;inset-inline-start:2px;inset-block-start:2px;inline-size:12px;block-size:12px;
+    box-sizing:border-box;border:1px solid currentColor;border-radius:50%;background:currentColor;
+  }
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="switch"][data-studio-skin]:checked {
+    background:var(--studio-accent-fill);color:var(--studio-on-accent);border-color:var(--studio-text);
+  }
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="switch"][data-studio-skin]:checked::before {inset-inline-start:calc(100% - 14px);}
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="switch"][data-studio-skin="square"] {border-radius:2px;}
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="switch"][data-studio-skin="square"]::before {border-radius:1px;}
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="switch"][data-studio-skin="pill"] {inline-size:40px;min-inline-size:40px;border-radius:999px;box-shadow:inset 0 0 0 1px currentColor;}
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="switch"][data-studio-skin="split"] {border-radius:4px;background-image:linear-gradient(90deg,transparent 49%,currentColor 49%,currentColor 51%,transparent 51%);}
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="switch"][data-studio-skin="icon"]::after {content:"–";position:absolute;inset-inline-end:3px;line-height:1;font-size:11px;font-weight:bold;}
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="switch"][data-studio-skin="icon"]:checked::after {content:"+";inset-inline-end:auto;inset-inline-start:3px;}
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="switch"][data-studio-skin="line"] {border-radius:2px;block-size:18px;background:var(--studio-field);color:var(--studio-text);border-width:0 0 2px;}
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="switch"][data-studio-skin="line"]:checked {border-color:var(--studio-accent-fill);}
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="switch"][data-studio-skin="line"]::before {border-radius:2px;}
+  [data-studio-surface][data-studio-theme] input[type="checkbox"][data-studio-skin-family="switch"][data-studio-skin]:indeterminate::before {inset-inline-start:calc(50% - 6px);}
+  [data-studio-surface][data-studio-theme] input[type="checkbox"]:is([data-studio-skin-family="checkbox"],[data-studio-skin-family="switch"])[data-studio-skin]:focus-visible {outline:2px solid var(--studio-focus);outline-offset:3px;}
+  [data-studio-surface][data-studio-theme] input[type="checkbox"]:is([data-studio-skin-family="checkbox"],[data-studio-skin-family="switch"])[data-studio-skin]:disabled {cursor:not-allowed;border-style:dashed;opacity:1;box-shadow:none;background:var(--studio-field);color:var(--studio-muted);border-color:var(--studio-muted);}
+  @media (forced-colors:active) {
+    [data-studio-surface][data-studio-theme] input[type="checkbox"]:is([data-studio-skin-family="checkbox"],[data-studio-skin-family="switch"])[data-studio-skin] {appearance:auto;display:inline-block;inline-size:18px;min-inline-size:18px;block-size:18px;border:0!important;background:none!important;box-shadow:none!important;forced-color-adjust:auto;accent-color:auto;}
+    [data-studio-surface][data-studio-theme] input[type="checkbox"]:is([data-studio-skin-family="checkbox"],[data-studio-skin-family="switch"])[data-studio-skin]::before,
+    [data-studio-surface][data-studio-theme] input[type="checkbox"]:is([data-studio-skin-family="checkbox"],[data-studio-skin-family="switch"])[data-studio-skin]::after {content:none!important;}
+    [data-studio-surface][data-studio-theme] input[type="checkbox"]:is([data-studio-skin-family="checkbox"],[data-studio-skin-family="switch"])[data-studio-skin]:focus-visible {outline:2px solid Highlight;}
+  }
+}

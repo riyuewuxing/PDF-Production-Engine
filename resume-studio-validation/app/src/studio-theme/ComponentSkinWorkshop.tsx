@@ -3,7 +3,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useStudioTheme } from './StudioThemeProvider';
 import { surfaceStyle } from './surfaces';
 import { matchesOptionSearch, visibleOption } from './selectSearch';
-import { BUTTON_VARIANTS, ICON_VARIANTS, BUTTON_LABELS, ICON_LABELS, buttonSkin, iconSkin, fieldSkin, FIELD_VARIANTS, FIELD_LABELS, DATE_VARIANTS, DATE_LABELS, SELECT_VARIANTS, SELECT_LABELS, equalSkins, type ComponentSkins } from './componentSkins';
+import { BUTTON_VARIANTS, ICON_VARIANTS, BUTTON_LABELS, ICON_LABELS, buttonSkin, iconSkin, fieldSkin, FIELD_VARIANTS, FIELD_LABELS, DATE_VARIANTS, DATE_LABELS, SELECT_VARIANTS, SELECT_LABELS, SWITCH_VARIANTS, SWITCH_LABELS, CHECKBOX_VARIANTS, CHECKBOX_LABELS, equalSkins, type ComponentSkins } from './componentSkins';
 
 /** First slice of the workshop. Native modal, local draft, explicit apply.
  * Sample controls are real native buttons; all handlers are local demonstrations. */
@@ -17,12 +17,14 @@ export function ComponentSkinWorkshop() {
   const [count,setCount]=useState(0);
   const [pending,setPending]=useState(false);
   const [choice,setChoice]=useState('alpha');
+  const [demoSwitch,setDemoSwitch]=useState(false);
+  const [demoChecked,setDemoChecked]=useState(false);
   const [choiceQuery,setChoiceQuery]=useState('');
   const groups=[{label:'第一组',options:[{value:'alpha',label:'Alpha · 合成甲',disabled:false},{value:'beta',label:'Beta · 合成乙',disabled:false}]},{label:'第二组',options:[{value:'gamma',label:'Gamma · 合成丙',disabled:false},{value:'delta',label:'Delta · 禁用选项',disabled:true}]}];
   const searchQuery=draft.select==='typeahead'?choiceQuery:'';
   const countMatches=groups.flatMap(g=>g.options).filter(o=>matchesOptionSearch(searchQuery,o.value,o.label)).length;
   const open=()=>{
-    setDraft({...skins});setBasis({...skins});setCount(0);setPending(false);setChoice('alpha');setChoiceQuery('');
+    setDraft({...skins});setBasis({...skins});setCount(0);setPending(false);setChoice('alpha');setChoiceQuery('');setDemoSwitch(false);setDemoChecked(false);
     setOpened(true);
   };
   useLayoutEffect(()=>{if(opened&&dialog.current&&!dialog.current.open)dialog.current.showModal();},[opened]);
@@ -136,6 +138,28 @@ export function ComponentSkinWorkshop() {
           </select></label>
           <label className="grid min-w-0 gap-1 text-xs"><span>不可用下拉样例</span><select aria-label="不可用下拉样例" {...fieldSkin(draft,'select')} disabled defaultValue="locked" className="min-w-0 w-full"><option value="locked">合成锁定状态</option></select></label>
           <p className="text-xs studio-ui-muted" aria-live="polite">当前样例选项：{choice}</p>
+        </div>
+      </section>
+      <section aria-label="开关与复选真实样例" className="mt-3 rounded-lg border p-3 studio-ui-border">
+        <h3 className="font-semibold text-sm">开关与复选 · 独立外观</h3>
+        <p className="text-xs studio-ui-muted">保留原生键盘、标签和禁用语义；样例不改变简历或审批。</p>
+        <div className="grid gap-3 sm:grid-cols-2 mt-2">
+          <label className="grid gap-1 text-sm">开关皮肤
+            <select {...fieldSkin(skins,'select')} aria-label="开关皮肤" value={draft.switch??'inherit'} onChange={e=>setDraft(prev=>({...prev,switch:e.target.value as ComponentSkins['switch']}))}>
+              <option value="inherit">保留当前主题原样</option>{SWITCH_VARIANTS.map(v=><option key={v} value={v}>{SWITCH_LABELS[v]}</option>)}
+            </select>
+          </label>
+          <label className="grid gap-1 text-sm">复选框皮肤
+            <select {...fieldSkin(skins,'select')} aria-label="复选框皮肤" value={draft.checkbox??'inherit'} onChange={e=>setDraft(prev=>({...prev,checkbox:e.target.value as ComponentSkins['checkbox']}))}>
+              <option value="inherit">保留当前主题原样</option>{CHECKBOX_VARIANTS.map(v=><option key={v} value={v}>{CHECKBOX_LABELS[v]}</option>)}
+            </select>
+          </label>
+          <label className="flex items-center gap-2"><input type="checkbox" aria-label="设置开关样例" {...fieldSkin(draft,'switch')} checked={demoSwitch} onChange={e=>setDemoSwitch(e.target.checked)}/>设置开关样例</label>
+          <label className="flex items-center gap-2"><input type="checkbox" aria-label="复选确认样例" {...fieldSkin(draft,'checkbox')} checked={demoChecked} onChange={e=>setDemoChecked(e.target.checked)}/>复选确认样例</label>
+          <label className="flex items-center gap-2"><input type="checkbox" aria-label="禁用开启样例" {...fieldSkin(draft,'switch')} disabled checked readOnly/>禁用开启样例</label>
+          <label className="flex items-center gap-2"><input type="checkbox" aria-label="禁用已选样例" {...fieldSkin(draft,'checkbox')} disabled checked readOnly/>禁用已选样例</label>
+          <label className="flex items-center gap-2"><input type="checkbox" aria-label="禁用关闭样例" {...fieldSkin(draft,'switch')} disabled checked={false} readOnly/>禁用关闭样例</label>
+          <label className="flex items-center gap-2"><input type="checkbox" aria-label="禁用未选样例" {...fieldSkin(draft,'checkbox')} disabled checked={false} readOnly/>禁用未选样例</label>
         </div>
       </section>
       {pending&&<section aria-label="样例危险操作确认" className="mt-3 rounded border p-3 text-sm studio-ui-error-border studio-ui-error-surface">

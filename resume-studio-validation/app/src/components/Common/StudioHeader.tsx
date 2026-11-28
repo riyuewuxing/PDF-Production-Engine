@@ -251,7 +251,7 @@ export function StudioHeader({
                   />
                   <div className="mt-2 flex items-center justify-between">
                     <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px]">
-                      <input
+                      <input {...fieldSkin(skins,'switch')}
                         type="checkbox"
                         checked={isRedacted}
                         onChange={(e) => onSetRedacted(e.target.checked)}

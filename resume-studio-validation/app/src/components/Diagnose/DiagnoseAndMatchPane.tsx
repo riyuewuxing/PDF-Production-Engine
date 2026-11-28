@@ -916,7 +916,7 @@ export function DiagnoseAndMatchPane({
                    </div>}
                    <input {...fieldSkin(skins,'text')} data-studio-control="true" aria-label="模型档案名称" disabled={profileBusy} value={aiSettings.providerLabel} onChange={e=>setAiSettings(p=>({...p,providerLabel:e.target.value}))} className="w-full rounded border border-slate-200 p-1.5 studio-ui-border" placeholder="档案名称"/>
                    <label className="inline-flex cursor-pointer items-center gap-2 font-semibold text-slate-800 studio-ui-primary">
-                    <input data-studio-control="true"
+                    <input {...fieldSkin(skins,'switch')} data-studio-control="true"
                       type="checkbox"
                       disabled={profileBusy}
                       checked={aiSettings.enabled}
@@ -989,7 +989,7 @@ export function DiagnoseAndMatchPane({
                   {/^deepseek-(chat|reasoner)$/.test(aiSettings.model.trim())&&/^(https:\/\/api\.deepseek\.com)(\/v1)?\/?$/.test(aiSettings.baseUrl.trim())&&<p className="rounded bg-amber-50 p-2 text-[11px] text-amber-900 studio-ui-warning-surface studio-ui-warning">旧模型名称已不在当前官方推荐列表。可按需手动改为 deepseek-flash 或 deepseek-v4-pro 后保存；不会自动修改现有档案。</p>}
                   {aiSettings.hasApiKey && (
                     <label className="flex items-center gap-2 text-[11px] text-slate-600 studio-ui-muted">
-                      <input data-studio-control="true" type="checkbox" disabled={profileBusy} checked={Boolean(aiSettings.clearApiKey)}
+                      <input {...fieldSkin(skins,'checkbox')} data-studio-control="true" type="checkbox" disabled={profileBusy} checked={Boolean(aiSettings.clearApiKey)}
                         onChange={(e) => setAiSettings(prev => ({ ...prev, clearApiKey: e.target.checked, apiKey: '' }))} />
                       保存时清除已有密钥
                     </label>
@@ -1086,7 +1086,7 @@ export function DiagnoseAndMatchPane({
                 </label>
 
                 <label className="inline-flex cursor-pointer items-center gap-2 text-[11px] text-slate-700 studio-ui-primary">
-                  <input data-studio-control="true"
+                  <input {...fieldSkin(skins,'checkbox')} data-studio-control="true"
                     type="checkbox"
                     checked={tailorUseMasterRef}
                     onChange={(e) => setTailorUseMasterRef(e.target.checked)}
@@ -1181,7 +1181,7 @@ export function DiagnoseAndMatchPane({
                         >
                           <div className="flex items-start justify-between gap-2">
                             <label className="flex cursor-pointer items-center gap-2 font-bold text-slate-900 studio-ui-primary">
-                              <input data-studio-control="true"
+                              <input {...fieldSkin(skins,'checkbox')} data-studio-control="true"
                                 type="checkbox"
                                 checked={proposal.accepted}
                                 disabled={applying}
@@ -1384,7 +1384,7 @@ export function DiagnoseAndMatchPane({
                   {singleBasis?.selection.records.map((r,i)=><div key={r.id} className="rounded border border-amber-200 p-1 break-words studio-ui-warning-border">提供给模型的事实 record-{i+1}：{r.assertion}<div>本地证据：{r.evidenceRef}（纯正文输出不代表模型逐条引用）</div></div>)}
                   {polishWarnings.map((warning, i) => <div key={i}>{warning.message}</div>)}
                   <label className="flex items-center gap-2">
-                    <input data-studio-control="true" type="checkbox" checked={polishRiskConfirmed} disabled={applying}
+                    <input {...fieldSkin(skins,'checkbox')} data-studio-control="true" type="checkbox" checked={polishRiskConfirmed} disabled={applying}
                       onChange={(e) => setPolishRiskConfirmed(e.target.checked)} />
                     我已核对以上事实，确认属实
                   </label>
