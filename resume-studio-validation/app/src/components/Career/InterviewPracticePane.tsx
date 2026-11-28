@@ -61,7 +61,7 @@ export function InterviewPracticePane({document,slug,queueTask,beforeQueueExport
       <strong className="text-teal-900 studio-ui-selected-text">面试练习 · 本地生成，不调用 AI</strong>
       <label className="block">练习目标岗位<input {...fieldSkin(skins,'text')} data-studio-control="true" aria-label="面试练习目标岗位" readOnly={!!queueTask} value={queueTask?.role??role} onChange={e=>setRole(e.target.value)} placeholder={visibleBasicValue(document,'title')||'目标岗位'} className="mt-1 w-full rounded border bg-white p-1.5 studio-ui-surface studio-ui-border studio-ui-primary"/></label>
       <p className="text-slate-600 studio-ui-muted">当前目标：{queueTask?queueTask.company+' · ':''}{target}。{queueTask?'与固定岗位任务绑定，草稿按任务独立保存。':'与自荐信目标独立；'}题目是练习建议，并非真实面试必问。只使用当前可见自述或明确选中的历史核对档案，不补造事实。</p>
-      <label className="block">练习依据<select data-studio-control="true" aria-label="面试练习依据" value={archiveId} onChange={e=>setArchiveId(e.target.value)} className="mt-1 w-full rounded border bg-white p-1.5 studio-ui-surface studio-ui-border studio-ui-primary">
+      <label className="block">练习依据<select {...fieldSkin(skins,'select')} data-studio-control="true" aria-label="面试练习依据" value={archiveId} onChange={e=>setArchiveId(e.target.value)} className="mt-1 w-full rounded border bg-white p-1.5 studio-ui-surface studio-ui-border studio-ui-primary">
         <option value="">当前可见简历自述</option>
         {archiveId&&!archives.some(a=>a.id===archiveId)&&<option value={archiveId}>所选历史档案已不存在</option>}
         {archives.map(a=><option key={a.id} value={a.id}>历史岗位核对 · {a.createdAt.slice(0,10)} · {a.rows.length}条 · {a.source.slice(0,45)}</option>)}
