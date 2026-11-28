@@ -345,7 +345,7 @@ export function BasicInfoEditor({ basic, onChange, onImmediateChange }: BasicInf
               </label>
               <label className="flex flex-col gap-0.5 text-slate-500 studio-ui-muted">
                 <span>圆角</span>
-                <select data-studio-control="true"
+                <select {...fieldSkin(skins,'select')} data-studio-control="true"
                   value={basic.photoConfig.borderRadius}
                   onChange={(e) =>
                     emitDiscrete({
@@ -368,7 +368,7 @@ export function BasicInfoEditor({ basic, onChange, onImmediateChange }: BasicInf
             <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
               <label className="flex flex-col gap-0.5 text-slate-500 studio-ui-muted">
                 <span>相框样式</span>
-                <select data-studio-control="true"
+                <select {...fieldSkin(skins,'select')} data-studio-control="true"
                   aria-label="头像相框样式"
                   value={basic.photoConfig.frameStyle ?? 'none'}
                   onChange={(e) =>
@@ -390,7 +390,7 @@ export function BasicInfoEditor({ basic, onChange, onImmediateChange }: BasicInf
 
               <label className="flex flex-col gap-0.5 text-slate-500 studio-ui-muted">
                 <span>照片底衬色</span>
-                <select data-studio-control="true"
+                <select {...fieldSkin(skins,'select')} data-studio-control="true"
                   aria-label="照片底衬色"
                   value={basic.photoConfig.bgBackdrop ?? ''}
                   onChange={(e) =>
