@@ -219,7 +219,9 @@
   [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin="panel"]:not(.studio-career-status) {background-color:var(--studio-raised);}
   [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin="pill"] {border-radius:999px;}
   [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin="typeahead"] {border-radius:5px;box-shadow:inset 0 -2px 0 var(--studio-focus);}
-  [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin="compact"] {border-radius:0;padding-block:1px;}
+  [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin="compact"] {border-radius:0;}
+  /* Preserve header and preview toolbar geometry: compact padding applies only in panels. */
+  [data-studio-surface="panel"][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin="compact"] {padding-block:1px;}
   [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin="floating"] {border-radius:9px;box-shadow:0 2px 0 var(--studio-border),0 3px 6px rgb(0 0 0 / .17);}
   [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin]:focus-visible {outline:2px solid var(--studio-focus);outline-offset:2px;}
   [data-studio-surface][data-studio-theme] select[data-studio-skin-family="select"]:not([multiple]):not([size])[data-studio-skin]:disabled {cursor:not-allowed;opacity:1;box-shadow:none;}
